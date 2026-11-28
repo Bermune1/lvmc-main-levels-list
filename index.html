@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1.0" />
 <meta name="theme-color" content="#0d1118" />
 <meta name="description" content="LVMC Geometry Dash rankings: a Main Levels List and separate Discord Community Voted Levels, with independent scores and a main-first leaderboard." />
-<title>LVMC Rankings V9.5 — Achievement Expansion II</title>
+<title>LVMC Rankings V9.6 — Player Completion Previews</title>
 <style>
  :root{color-scheme:dark;--bg:#0d1118;--panel:#151b25;--panel-active:#192333;--border:#293241;--muted:#99a7ba;--text:#f1f5fb;--accent:#79b9ff}
  *{box-sizing:border-box}
@@ -322,6 +322,35 @@
   .music-controls output{min-width:30px;text-align:right;font-variant-numeric:tabular-nums}
   .music-controls button:focus-visible,.music-controls input:focus-visible{outline:2px solid #a3dbb1;outline-offset:2px}
 
+  /* V9.6: public completion previews, isolated from achievement tooltips. */
+  .completion-preview-trigger{appearance:none;border:0;background:none;color:inherit;font:inherit;padding:0;margin:0;text-align:left;cursor:pointer;max-width:100%;overflow-wrap:anywhere;vertical-align:baseline;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:3px}
+  .completion-preview-trigger:hover,.completion-preview-trigger[aria-expanded="true"]{color:#b4d8ff;text-decoration-color:#79b9ff}
+  .completion-preview-trigger:focus-visible,.completion-preview-close:focus-visible,.completion-preview-body:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+  .completion-preview{position:fixed;z-index:1000;display:flex;flex-direction:column;gap:10px;max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);padding:13px 15px;border:1px solid #466485;border-radius:11px;background:#18202b;color:var(--text);box-shadow:0 8px 28px #0009;font-size:12px;line-height:1.5;overflow:hidden;overflow-wrap:anywhere}
+  .completion-preview-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex:none;border-bottom:1px solid #34445a;padding-bottom:9px}
+  .completion-preview-heading{font-size:14px;font-weight:750;color:#f1f5fb;min-width:0}
+  .completion-preview-close{appearance:none;border:1px solid #40516a;border-radius:6px;background:#203044;color:#b9c9dc;font:inherit;font-size:16px;line-height:1;flex:none;width:25px;height:25px;cursor:pointer}
+  .completion-preview-close:hover{color:#fff;border-color:#79b9ff}
+  .completion-preview-body{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+  .completion-preview-groups{display:grid;gap:14px;align-items:start}
+  .completion-preview-group{min-width:0}
+  .completion-preview-group+.completion-preview-group{border-left:1px solid #34445a;padding-left:14px}
+  .completion-preview-groups.stacked{grid-template-columns:minmax(0,1fr)!important;gap:12px}
+  .completion-preview-groups.stacked .completion-preview-group+.completion-preview-group{border-left:0;padding-left:0;border-top:1px solid #34445a;padding-top:12px}
+  .completion-preview-group-title{font-weight:750;color:#f4d35e;font-size:12px;margin:0}
+  .completion-preview-group.community .completion-preview-group-title{color:#79b9ff}
+  .completion-preview-count{font-size:11px;color:var(--muted);margin:2px 0 7px}
+  .completion-preview-columns{display:grid;gap:10px;align-items:start}
+  .completion-preview-column{list-style:none;margin:0;padding:0;min-width:0}
+  .completion-preview-level{display:flex;align-items:center;gap:5px;min-height:25px;padding:3px 0;line-height:1.45;min-width:0}
+  .completion-preview-rank{color:#99a7ba;font-size:10px;font-variant-numeric:tabular-nums;flex:0 0 25px}
+  .completion-preview-level-name{min-width:0;flex:1;overflow-wrap:anywhere;color:#dce6f3}
+  .completion-preview-coin{display:inline-flex;align-items:center;justify-content:center;color:#e9c65d;flex:none}
+  .completion-preview-coin svg{width:14px;height:14px}
+  .completion-preview-empty,.completion-preview-message{color:#a7b6c9;font-size:12px;padding:5px 0}
+  .completion-preview-legend{display:flex;align-items:center;gap:6px;color:#b9c9dc;font-size:11px;flex:none;border-top:1px solid #34445a;padding-top:8px}
+  .completion-preview-retry{margin-top:7px;padding:5px 9px;font-size:12px}
+
 </style>
 </head>
 <body>
@@ -378,6 +407,7 @@
 <section class="feature" data-panel="leaderboard" hidden aria-label="LVMC leaderboard">
   <div class="section-title"><h2>LVMC Leaderboard</h2><span>Approved completions and coin bonuses only</span></div>
   <p>Only approved completions and approved all-coins claims earn points. <strong>Main Level points determine rank first</strong>; Community Voted points break every Main Level points tie.</p>
+  <p class="muted-note">Hover over a username (or tap it) to view approved level completions.</p>
   <div id="leaderboard-list" aria-live="polite">Loading leaderboard…</div>
   <div class="button-row" style="margin-top:14px"><button type="button" class="action-btn" id="refresh-leaderboard">Refresh leaderboard</button></div>
 </section>
@@ -1178,7 +1208,7 @@ document.querySelectorAll('[data-achievement-filter]').forEach(b=>b.addEventList
 
 function switchTab(tab) {
   if(tab==='admin' && !isAdmin) tab='rankings';
-  closeAchievementTooltip();
+  closeAchievementTooltip();closeCompletionPreview();
   document.querySelectorAll('[data-panel]').forEach(el => el.hidden=el.dataset.panel!==tab);
   document.querySelectorAll('[data-tab]').forEach(el=>el.setAttribute('aria-selected',String(el.dataset.tab===tab)));
   if(tab==='leaderboard') loadLeaderboard();
@@ -1490,6 +1520,7 @@ function positionAchievementTooltip(){
   achievementTooltip.style.left=left+'px';achievementTooltip.style.top=top+'px';
 }
 function showAchievementTooltip(button,username,a,pinned=false){
+  closeCompletionPreview();
   if(achievementAnchor!==button)closeAchievementTooltip();
   cancelAchievementHide();achievementAnchor=button;achievementPinned=pinned||achievementPinned;
   achievementAccent(achievementTooltip,a);
@@ -1531,10 +1562,147 @@ document.addEventListener('keydown',event=>{
 });
 window.addEventListener('resize',positionAchievementTooltip);
 window.addEventListener('scroll',positionAchievementTooltip,{passive:true,capture:true});
+// V9.6: a single lazy-loaded public preview, with responsive category columns.
+const completionPreview=element('div','completion-preview');
+completionPreview.id='completion-preview';completionPreview.hidden=true;
+completionPreview.setAttribute('role','dialog');completionPreview.setAttribute('aria-modal','false');
+completionPreview.setAttribute('aria-labelledby','completion-preview-heading');
+const completionPreviewHeading=element('div','completion-preview-heading');completionPreviewHeading.id='completion-preview-heading';
+const completionPreviewClose=element('button','completion-preview-close','×');completionPreviewClose.type='button';completionPreviewClose.setAttribute('aria-label','Close completion preview');
+const completionPreviewHead=element('div','completion-preview-head');completionPreviewHead.append(completionPreviewHeading,completionPreviewClose);
+const completionPreviewBody=element('div','completion-preview-body');completionPreviewBody.tabIndex=0;completionPreviewBody.setAttribute('aria-live','polite');
+const completionPreviewLegend=element('div','completion-preview-legend');completionPreviewLegend.hidden=true;
+function completionPreviewCoin(){const coin=element('span','completion-preview-coin');coin.setAttribute('role','img');coin.setAttribute('aria-label','Approved all 3 coins');coin.title='Approved all 3 coins (+3 points)';coin.append(achievementIcon('coins'));return coin;}
+completionPreviewLegend.append(completionPreviewCoin(),element('span','','Approved all-coins completion (+3 Main points)'));
+completionPreview.append(completionPreviewHead,completionPreviewBody,completionPreviewLegend);document.body.append(completionPreview);
+const completionPreviewRanks={main:new Map(mainLevels.map((l,i)=>[l.name,i+1])),community:new Map(communityLevels.map((l,i)=>[l.name,i+1]))};
+let completionPreviewAnchor=null,completionPreviewPinned=false,completionPreviewRows=null,completionPreviewToken=0,completionPreviewHideTimer=null,completionPreviewFetchTimer=null,completionPreviewSuppressFocus=false;
+function cancelCompletionPreviewHide(){clearTimeout(completionPreviewHideTimer);completionPreviewHideTimer=null;}
+function closeCompletionPreview(restoreFocus=false){
+  cancelCompletionPreviewHide();clearTimeout(completionPreviewFetchTimer);completionPreviewFetchTimer=null;completionPreviewToken++;
+  const anchor=completionPreviewAnchor;
+  if(anchor)anchor.setAttribute('aria-expanded','false');
+  completionPreviewAnchor=null;completionPreviewPinned=false;completionPreviewRows=null;completionPreview.hidden=true;
+  if(restoreFocus&&anchor?.isConnected){completionPreviewSuppressFocus=true;anchor.focus({preventScroll:true});completionPreviewSuppressFocus=false;}
+}
+function positionCompletionPreview(){
+  if(!completionPreviewAnchor)return;
+  if(!completionPreviewAnchor.isConnected||!completionPreviewAnchor.getClientRects().length){closeCompletionPreview();return;}
+  const r=completionPreviewAnchor.getBoundingClientRect(),w=document.documentElement.clientWidth,h=window.innerHeight;
+  if(r.bottom<=0||r.top>=h||r.right<=0||r.left>=w){closeCompletionPreview();return;}
+  const margin=12,gap=7,width=completionPreview.offsetWidth,height=completionPreview.offsetHeight;
+  const clamp=(n,min,max)=>Math.max(min,Math.min(n,Math.max(min,max)));
+  let left=clamp(r.left,margin,w-width-margin),top;
+  if(r.bottom+gap+height<=h-margin)top=r.bottom+gap;
+  else if(r.top-gap-height>=margin)top=r.top-gap-height;
+  else if(r.right+gap+width<=w-margin){left=r.right+gap;top=clamp(r.top,margin,h-height-margin);}
+  else if(r.left-gap-width>=margin){left=r.left-gap-width;top=clamp(r.top,margin,h-height-margin);}
+  else top=clamp(r.bottom+gap,margin,h-height-margin);
+  completionPreview.style.left=left+'px';completionPreview.style.top=top+'px';
+}
+function renderCompletionPreview(){
+  if(!completionPreviewAnchor||!completionPreviewRows)return;
+  const w=document.documentElement.clientWidth,h=window.innerHeight;
+  const main=completionPreviewRows.filter(r=>r.category==='main'),community=completionPreviewRows.filter(r=>r.category==='community');
+  const stacked=w<490,available=Math.max(1,w-24-32),columnWidth=206;
+  // Allocate enough columns to fit the viewport height when width permits. When it
+  // does not, keep both categories readable and scroll vertically inside the popup.
+  const maxRows=Math.max(1,Math.floor((h-142)/25));
+  const desired=[main,community].map(rows=>Math.max(1,Math.ceil(rows.length/maxRows)));
+  const capacity=stacked?1:Math.max(2,Math.floor((available-29+10)/(columnWidth+10)));
+  const counts=[1,1];
+  while(!stacked&&counts[0]+counts[1]<capacity){
+    const candidates=[0,1].filter(i=>counts[i]<desired[i]);if(!candidates.length)break;
+    candidates.sort((a,b)=>Math.ceil([main,community][b].length/counts[b])-Math.ceil([main,community][a].length/counts[a]));counts[candidates[0]]++;
+  }
+  const groupWidth=n=>n*columnWidth+(n-1)*10;
+  completionPreview.style.width=Math.min(w-24,stacked?340:groupWidth(counts[0])+groupWidth(counts[1])+29+32)+'px';
+  const groups=element('div','completion-preview-groups'+(stacked?' stacked':''));
+  groups.style.gridTemplateColumns=`minmax(0,${groupWidth(counts[0])}fr) minmax(0,${groupWidth(counts[1])+15}fr)`;
+  function addGroup(category,rows,total,n){
+    const section=element('section','completion-preview-group '+category);
+    section.append(element('h3','completion-preview-group-title',category==='main'?'Main Levels':'Community Voted Levels'),element('div','completion-preview-count',`${rows.length} / ${total} completed`));
+    if(!rows.length){section.append(element('div','completion-preview-empty','No approved completions yet.'));groups.append(section);return;}
+    const columns=element('div','completion-preview-columns');columns.style.gridTemplateColumns=`repeat(${n},minmax(0,1fr))`;
+    const perColumn=Math.ceil(rows.length/n);
+    for(let i=0;i<rows.length;i+=perColumn){
+      const list=element('ul','completion-preview-column');
+      for(const row of rows.slice(i,i+perColumn)){
+        const li=element('li','completion-preview-level');const rank=completionPreviewRanks[category].get(row.level_name);
+        li.append(element('span','completion-preview-rank',rank?'#'+rank:'✓'),element('span','completion-preview-level-name',row.level_name));
+        if(category==='main'&&row.all_coins===true)li.append(completionPreviewCoin());
+        list.append(li);
+      }
+      columns.append(list);
+    }
+    section.append(columns);groups.append(section);
+  }
+  addGroup('main',main,mainLevels.length,counts[0]);addGroup('community',community,communityLevels.length,counts[1]);
+  completionPreviewBody.replaceChildren(groups);completionPreviewLegend.hidden=!main.some(r=>r.all_coins===true);positionCompletionPreview();
+}
+async function fetchCompletionPreview(anchor,username,token){
+  if(token!==completionPreviewToken||anchor!==completionPreviewAnchor)return;
+  try{
+    const {data,error}=await supabase.rpc('get_player_completion_preview_v96',{p_username:username});
+    if(token!==completionPreviewToken||anchor!==completionPreviewAnchor)return;
+    if(error)throw error;
+    const seen=new Set();
+    completionPreviewRows=(Array.isArray(data)?data:[]).filter(r=>{
+      if(!r||typeof r.level_name!=='string'||!['main','community'].includes(r.category))return false;
+      const key=r.category+'\u0000'+r.level_name;if(seen.has(key))return false;seen.add(key);return true;
+    }).sort((a,b)=>{
+      if(a.category!==b.category)return a.category==='main'?-1:1;
+      const ranks=completionPreviewRanks[a.category];return (ranks.get(a.level_name)??Infinity)-(ranks.get(b.level_name)??Infinity)||a.level_name.localeCompare(b.level_name);
+    });
+    renderCompletionPreview();
+  }catch(error){
+    if(token!==completionPreviewToken||anchor!==completionPreviewAnchor)return;
+    completionPreviewBody.replaceChildren(element('div','completion-preview-message','Could not load completions. Please try again.'));
+    const retry=element('button','action-btn completion-preview-retry','Retry');retry.type='button';retry.addEventListener('click',()=>{completionPreviewPinned=true;cancelCompletionPreviewHide();completionPreviewBody.focus({preventScroll:true});completionPreviewBody.replaceChildren(element('div','completion-preview-message','Loading completions…'));fetchCompletionPreview(anchor,username,token);});completionPreviewBody.append(retry);positionCompletionPreview();
+  }
+}
+function showCompletionPreview(anchor,username,pinned=false){
+  closeAchievementTooltip();cancelCompletionPreviewHide();
+  if(completionPreviewAnchor===anchor){completionPreviewPinned=pinned||completionPreviewPinned;return;}
+  closeCompletionPreview();completionPreviewAnchor=anchor;completionPreviewPinned=pinned;
+  completionPreviewHeading.textContent=username+"'s completions";
+  completionPreviewBody.replaceChildren(element('div','completion-preview-message','Loading completions…'));completionPreviewBody.scrollTop=0;
+  completionPreviewLegend.hidden=true;completionPreview.style.width='340px';completionPreview.hidden=false;
+  anchor.setAttribute('aria-expanded','true');positionCompletionPreview();
+  const token=completionPreviewToken;
+  completionPreviewFetchTimer=setTimeout(()=>fetchCompletionPreview(anchor,username,token),pinned?0:140);
+}
+function scheduleCompletionPreviewHide(){
+  cancelCompletionPreviewHide();
+  if(!completionPreviewAnchor||completionPreviewPinned||completionPreviewAnchor.matches(':focus-visible')||completionPreview.contains(document.activeElement))return;
+  completionPreviewHideTimer=setTimeout(()=>closeCompletionPreview(),250);
+}
+function createCompletionPreviewTrigger(username){
+  const button=element('button','completion-preview-trigger',username);button.type='button';
+  button.setAttribute('aria-label','View completed levels for '+username);button.setAttribute('aria-haspopup','dialog');button.setAttribute('aria-controls',completionPreview.id);button.setAttribute('aria-expanded','false');
+  button.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')showCompletionPreview(button,username);});
+  button.addEventListener('pointerleave',()=>{if(completionPreviewAnchor===button)scheduleCompletionPreviewHide();});
+  button.addEventListener('focus',()=>{if(!completionPreviewSuppressFocus&&button.matches(':focus-visible'))showCompletionPreview(button,username);});
+  button.addEventListener('blur',e=>{if(completionPreviewAnchor===button&&!completionPreview.contains(e.relatedTarget))closeCompletionPreview();});
+  button.addEventListener('click',e=>{
+    if(completionPreviewAnchor===button&&completionPreviewPinned){closeCompletionPreview();return;}
+    showCompletionPreview(button,username,true);if(e.detail===0)completionPreviewClose.focus({preventScroll:true});
+  });
+  return button;
+}
+completionPreviewClose.addEventListener('click',()=>closeCompletionPreview(true));
+completionPreview.addEventListener('pointerenter',cancelCompletionPreviewHide);
+completionPreview.addEventListener('pointerleave',scheduleCompletionPreviewHide);
+completionPreview.addEventListener('focusout',e=>{if(completionPreviewAnchor&&!completionPreview.contains(e.relatedTarget)&&e.relatedTarget!==completionPreviewAnchor)closeCompletionPreview();});
+document.addEventListener('pointerdown',e=>{if(completionPreviewAnchor&&!completionPreviewAnchor.contains(e.target)&&!completionPreview.contains(e.target))closeCompletionPreview();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&completionPreviewAnchor){e.preventDefault();closeCompletionPreview(completionPreview.contains(document.activeElement));}});
+window.addEventListener('resize',()=>{if(completionPreviewRows)renderCompletionPreview();else positionCompletionPreview();});
+window.addEventListener('scroll',positionCompletionPreview,{passive:true,capture:true});
+
 let leaderboardLoadToken=0;
 async function loadLeaderboard(){
   const token=++leaderboardLoadToken;
-  closeAchievementTooltip();
+  closeAchievementTooltip();closeCompletionPreview();
   const root=$('leaderboard-list'); root.textContent='Loading leaderboard…';
   // Server calculates both the existing scores and current achievement eligibility.
   const {data,error}=await supabase.rpc('get_leaderboard_v90');
@@ -1546,7 +1714,7 @@ async function loadLeaderboard(){
     const row=element('div','board-row board-row-v8');
     const rank=element('span','board-rank',`#${i+1}`);
     const middle=element('div','board-player');
-    const name=element('div','board-name',player.username);
+    const name=element('div','board-name');name.append(createCompletionPreviewTrigger(player.username));
     const equipped=Array.isArray(player.equipped_titles)?player.equipped_titles:[];
     for(const key of [...new Set(equipped)].slice(0,3)){const a=ACHIEVEMENT_MAP.get(key);if(a)name.append(createAchievementTitle(player.username,a));}
     middle.append(
