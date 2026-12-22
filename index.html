@@ -284,6 +284,13 @@
   .achievement-title{display:inline-block;appearance:none;border:0;background:none;padding:0;margin:0 0 0 6px;color:var(--achievement-color);font:inherit;font-size:12px;font-weight:650;line-height:1.5;white-space:nowrap;vertical-align:baseline;cursor:pointer;text-shadow:0 0 9px color-mix(in srgb,var(--achievement-color) 28%,transparent)}.achievement-title:hover,.achievement-title[aria-expanded="true"]{filter:brightness(1.2)}.achievement-title.preview-title{cursor:default}
   .achievement-tooltip{position:fixed;z-index:1000;width:300px;max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);overflow:auto;padding:13px 15px;border:1px solid color-mix(in srgb,var(--achievement-color) 55%,#34445a);border-radius:11px;background:#18202b;color:#f1f5fb;box-shadow:0 8px 28px #0009;font-size:12px;line-height:1.5;overflow-wrap:anywhere}.achievement-tooltip-heading{display:flex;align-items:center;gap:8px;color:var(--achievement-color);font-size:13px;font-weight:750;margin-bottom:6px}.achievement-tooltip-heading svg{width:19px;height:19px;flex:none}.achievement-tooltip-description{color:#c7d2e1}.achievement-tooltip-unlocked{color:#a3dbb1;font-weight:650;margin-top:9px}
   .notification-item.achievement,.notification-item.achievement.unread{background:color-mix(in srgb,var(--achievement-color) 8%,#182333);border-color:color-mix(in srgb,var(--achievement-color) 45%,#34445a)}.notification-item.achievement .notification-symbol{background:color-mix(in srgb,var(--achievement-color) 17%,#182333);color:var(--achievement-color)}.notification-item.achievement .notification-symbol svg{width:17px;height:17px}.notification-achievement-title{display:block;color:var(--achievement-color);margin-bottom:4px}.notification-item.achievement .notification-read-btn{border-color:color-mix(in srgb,var(--achievement-color) 45%,#34445a);background:#253044;color:var(--achievement-color)}
+  /* Static champion-title gradients; Absolute Madness keeps its unique animated rainbow. */
+  .geometry-dasher-text{--rank-title-gradient:linear-gradient(90deg,#fff7cf 0%,#ffe8a3 43%,#e7b24f 100%)}
+  .extreme-geometry-dasher-text{--rank-title-gradient:linear-gradient(90deg,#ffd2d0 0%,#ff8b8b 45%,#ff6876 100%)}
+  @supports ((-webkit-background-clip:text) or (background-clip:text)){
+    .geometry-dasher-text,.extreme-geometry-dasher-text{width:fit-content;max-width:100%;background-image:var(--rank-title-gradient);background-repeat:no-repeat;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:none}
+  }
+  @media(forced-colors:active){.geometry-dasher-text,.extreme-geometry-dasher-text{background:none;color:CanvasText;-webkit-text-fill-color:currentColor}}
   .absolute-madness-text{color:#f9d66d;background:linear-gradient(90deg,#ff929c,#ffce75,#a3efb6,#8ddcff,#c8aaff,#ff929c);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:absolute-rainbow 4s linear infinite;text-shadow:none;filter:drop-shadow(0 0 5px #f9d66d38)}@keyframes absolute-rainbow{to{background-position:250% 0}}
   @media(prefers-reduced-motion:reduce){.absolute-madness-text{animation:none;background:none;-webkit-text-fill-color:currentColor;color:#f9d66d;filter:none}}
   @media(max-width:600px){.achievement-grid{grid-template-columns:1fr}.achievement-card{padding:12px}.achievement-equipment{padding:11px}.achievement-slots{gap:5px}.achievement-slot{min-height:100px;padding:8px 4px}.achievement-slot-name{font-size:11px}.achievement-title{white-space:normal;text-align:left}.achievement-header h3{font-size:20px}}
@@ -1306,7 +1313,14 @@ function achievementIcon(icon){
  const path=document.createElementNS(ns,'path');path.setAttribute('d',ICON_PATHS[icon]||ICON_PATHS.trophy);svg.append(path);return svg;
 }
 function achievementAccent(node,a){node.style.setProperty('--achievement-color',a.color);return node;}
-function achievementName(node,a,active=true){if(active&&a.key==='absolute_madness')node.classList.add('absolute-madness-text');return node;}
+function achievementName(node,a,active=true){
+ if(active){
+  if(a.key==='absolute_madness')node.classList.add('absolute-madness-text');
+  else if(a.key==='geometry_dasher')node.classList.add('geometry-dasher-text');
+  else if(a.key==='extreme_geometry_dasher')node.classList.add('extreme-geometry-dasher-text');
+ }
+ return node;
+}
 function achievementIconBox(a,locked=false){const box=achievementAccent(element('span','achievement-icon'),a);box.append(achievementIcon(locked?'lock':a.icon));return box;}
 let accountView='profile',achievementFilter='all',achievementRows=[],achievementAvailable=null,achievementReady=false,achievementLoading=false,achievementSaving=false,achievementLoadToken=0,achievementSession=0,profileUsername='';
 function accountAchievementsVisible(){return !!currentUser&&accountView==='achievements'&&!document.querySelector('[data-panel="account"]').hidden;}
