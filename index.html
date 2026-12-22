@@ -4,8 +4,8 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1.0" />
 <meta name="theme-color" content="#0d1118" />
-<meta name="description" content="LVMC Geometry Dash rankings: a Main Levels List and separate Discord Community Voted Levels, with independent scores and a main-first leaderboard." />
-<title>LVMC Rankings V9.6 — Player Completion Previews</title>
+<meta name="description" content="LVMC Geometry Dash rankings with separate Main, Community, Extreme Demon and Main Levels Reborn lists." />
+<title>LVMC Rankings V10.0</title>
 <style>
  :root{color-scheme:dark;--bg:#0d1118;--panel:#151b25;--panel-active:#192333;--border:#293241;--muted:#99a7ba;--text:#f1f5fb;--accent:#79b9ff}
  *{box-sizing:border-box}
@@ -351,6 +351,39 @@
   .completion-preview-legend{display:flex;align-items:center;gap:6px;color:#b9c9dc;font-size:11px;flex:none;border-top:1px solid #34445a;padding-top:8px}
   .completion-preview-retry{margin-top:7px;padding:5px 9px;font-size:12px}
 
+
+
+
+ /* V10: paired ranking tabs restore the spacious two-column layout. */
+ .rankings-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+ .rankings-column-heading{min-height:172px;padding:7px 5px 14px!important}
+ .rankings-column-heading h2{overflow-wrap:break-word}
+ .rankings-column-heading .rankings-category-stats{flex-wrap:wrap}
+ .rankings-column .name{overflow-wrap:anywhere}
+ .lvmc-view-tabs{margin:0 0 20px}
+ .v10-board-tabs{margin:18px 0 0}
+ .reborn-rankings .rankings-column-heading h2{margin-top:19px}
+ .extreme-rankings .rankings-eyebrow{color:#ff9ca3}
+ .extreme-rankings{border-color:#78424d}
+ .reborn-rankings{border-color:#526d72}
+ .reborn-soon{border:1px dashed #52767d;background:#14282e;padding:15px;border-radius:10px;color:#bfd8d9}
+ .reborn-soon h3{margin:0 0 9px;color:#a5e5dd;font-size:17px}
+ .reborn-soon p{font-size:13px;margin:0 0 10px;line-height:1.55}
+ .reborn-soon p:last-child{margin-bottom:0}
+ .v10-board-section{padding:16px 0 0}
+ .v10-board-section h3{font-size:20px;margin:0 0 4px}
+ .v10-board-section p{margin:0 0 12px}
+ #extreme-leaderboard-list .board-rank{color:#ff9ca3}
+ .board-community-score{white-space:normal;text-wrap:pretty}
+ .completion-preview-group.extreme .completion-preview-group-title{color:#ff9ca3}
+ .completion-preview-group.reborn .completion-preview-group-title{color:#a5e5dd}
+ #community-list details[data-music-level="Change of Scene"] .thumb,
+ #community-list details[data-music-level="phjork"] .thumb{object-fit:cover;object-position:center;object-view-box:inset(3% 2%);clip-path:inset(0 round 8px)}
+ #community-list details[data-music-level="Change of Scene"] .detail-image,
+ #community-list details[data-music-level="phjork"] .detail-image{width:100%;height:auto;aspect-ratio:1.87;object-fit:cover;object-position:center;object-view-box:inset(3% 2%)}
+ @media(max-width:980px){.rankings-grid{grid-template-columns:1fr;gap:16px}.rankings-column-heading{min-height:0}.reborn-rankings .rankings-column-heading h2{margin-top:7px}}
+
+
 </style>
 </head>
 <body>
@@ -359,17 +392,18 @@
 <header>
   <div class="eyebrow">Geometry Dash · LVMC Rankings</div>
   <h1>LVMC Levels List<span style="color:#79b9ff">.</span></h1>
-  <p>A Bermune-made ranking of the 22 classic Geometry Dash main levels, The Challenge, and RobTop Travel — plus levels voted in by the LVMC Discord community.</p>
+  <p>A Bermune-made ranking of the classic main levels, The Challenge, RobTop Travel, and levels voted in by the LVMC Discord community.</p>
   <div class="stats">
     <div class="stat"><strong id="main-count">24</strong> Main levels · <span id="main-total">268 pts</span></div>
-    <div class="stat"><strong id="community-count">13</strong> Community voted · <span id="community-total">474 pts</span></div>
-    <div class="stat"><strong id="count">37</strong> Levels total</div>
+    <div class="stat"><strong id="community-count">21</strong> Community voted · <span id="community-total">413 pts</span></div>
+    <div class="stat"><strong id="extreme-count">5</strong> Extreme demons · <span id="extreme-total">300 pts</span></div>
+    <div class="stat"><strong id="count">50</strong> Levels total</div>
   </div>
 </header>
 
 <nav class="navtabs" aria-label="Website sections">
   <button class="navtab" type="button" data-tab="rankings" aria-selected="true">Rankings</button>
-  <button class="navtab" type="button" data-tab="leaderboard" aria-selected="false">Leaderboard</button>
+  <button class="navtab" type="button" data-tab="leaderboard" aria-selected="false">Leaderboards</button>
   <button class="navtab" type="button" data-tab="account" aria-selected="false" id="account-tab">My account <span class="notification-badge" id="account-notification-badge" aria-hidden="true" hidden></span></button>
   <button class="navtab" type="button" data-tab="admin" aria-selected="false" id="admin-tab" hidden>Admin <span class="notification-badge" id="admin-notification-badge" aria-hidden="true" hidden></span></button>
 </nav>
@@ -378,10 +412,14 @@
   <div class="rankings-intro">
     <div>
       <h2>Level rankings</h2>
-      <p>Two separate lists. Main Levels lead the competition; Community Voted Levels add a second challenge.</p>
+      <p>Main and Extreme Demon points have their own leaderboards; Community and Reborn points break ties on both.</p>
     </div>
   </div>
-  <div class="rankings-grid">
+  <div class="account-subtabs lvmc-view-tabs" id="rankings-tabs" role="tablist" aria-label="Ranking categories">
+    <button class="account-subtab" type="button" role="tab" id="rankings-main-tab" aria-controls="rankings-main-panel" aria-selected="true" tabindex="0">Main Levels</button>
+    <button class="account-subtab" type="button" role="tab" id="rankings-community-tab" aria-controls="rankings-community-panel" aria-selected="false" tabindex="-1">Community Levels</button>
+  </div>
+  <div class="rankings-grid" role="tabpanel" id="rankings-main-panel" aria-labelledby="rankings-main-tab">
     <section class="rankings-column main-rankings" id="main-levels-list" aria-label="Main Levels List">
       <div class="rankings-column-heading">
         <div class="rankings-eyebrow">THE MAIN COMPETITION</div>
@@ -392,24 +430,61 @@
       </div>
        <div class="list" id="main-list"></div>
     </section>
+    <section class="rankings-column reborn-rankings" aria-label="Main Levels Reborn">
+      <div class="rankings-column-heading">
+        <h2>Main Levels Reborn</h2>
+        <p>Buffed versions of the 22 classic main levels and The Challenge.</p>
+        <div class="rankings-category-stats" id="reborn-category-stats" hidden><strong id="reborn-count-card">0</strong> levels · <strong id="reborn-points-card">0</strong> possible points</div>
+      </div>
+      <div class="reborn-soon" id="reborn-soon">
+        <h3>Coming soon…</h3>
+        <p>All 23 levels will be released together once the LVMC team finishes building and balancing them.</p>
+        <p>Reborn points will be separate from Community points. Their combined total will break ties on both leaderboards.</p>
+      </div>
+      <div class="list" id="reborn-list"></div>
+    </section>
+  </div>
+  <div class="rankings-grid" role="tabpanel" id="rankings-community-panel" aria-labelledby="rankings-community-tab" hidden>
     <section class="rankings-column community-rankings" id="community-voted-list" aria-label="Community Voted Levels">
       <div class="rankings-column-heading">
         <div class="rankings-eyebrow">CHOSEN BY THE LVMC DISCORD</div>
         <h2>Community Voted Levels</h2>
-        <p>All other levels selected through community polls.</p>
-        <div class="rankings-category-stats"><strong id="community-count-card">13</strong> <span id="community-level-label">levels</span> <span aria-hidden="true">·</span> <strong id="community-points-card">474</strong> possible points</div>
+        <p>Non-extreme levels selected through community polls.</p>
+        <div class="rankings-category-stats"><strong id="community-count-card">21</strong> <span id="community-level-label">levels</span> <span aria-hidden="true">·</span> <strong id="community-points-card">413</strong> possible points</div>
       </div>
       <div class="list" id="community-list"></div>
       <div class="community-vote-note"><span aria-hidden="true">✦</span> New levels join this list when the LVMC Discord votes them in.</div>
     </section>
+    <section class="rankings-column extreme-rankings" aria-label="Community Voted Extreme Demons">
+      <div class="rankings-column-heading">
+        <div class="rankings-eyebrow">CHOSEN BY THE LVMC DISCORD</div>
+        <h2>Community Voted Extreme Demons</h2>
+        <p>Extreme Demons with their own dedicated leaderboard.</p>
+        <div class="rankings-category-stats"><strong id="extreme-count-card">5</strong> levels · <strong id="extreme-points-card">300</strong> possible points</div>
+      </div>
+      <div class="list" id="extreme-list"></div>
+    </section>
   </div>
 </div>
 <section class="feature" data-panel="leaderboard" hidden aria-label="LVMC leaderboard">
-  <div class="section-title"><h2>LVMC Leaderboard</h2><span>Approved completions and coin bonuses only</span></div>
-  <p>Only approved completions and approved all-coins claims earn points. <strong>Main Level points determine rank first</strong>; Community Voted points break every Main Level points tie.</p>
+  <div class="section-title"><h2>LVMC Leaderboards</h2><span>Approved completions only</span></div>
+  <p>Each leaderboard ranks by its own primary points. <strong>Community + Reborn points combined</strong> break ties on both.</p>
   <p class="muted-note">Hover over a username (or tap it) to view approved level completions.</p>
-  <div id="leaderboard-list" aria-live="polite">Loading leaderboard…</div>
-  <div class="button-row" style="margin-top:14px"><button type="button" class="action-btn" id="refresh-leaderboard">Refresh leaderboard</button></div>
+  <div class="account-subtabs lvmc-view-tabs v10-board-tabs" id="leaderboards-tabs" role="tablist" aria-label="Leaderboard categories">
+    <button class="account-subtab" type="button" role="tab" id="leaderboards-main-tab" aria-controls="leaderboards-main-panel" aria-selected="true" tabindex="0">Main Levels</button>
+    <button class="account-subtab" type="button" role="tab" id="leaderboards-extreme-tab" aria-controls="leaderboards-extreme-panel" aria-selected="false" tabindex="-1">Extreme Demons</button>
+  </div>
+  <section class="v10-board-section" role="tabpanel" id="leaderboards-main-panel" aria-labelledby="leaderboards-main-tab">
+    <h3>Main Levels Leaderboard</h3>
+    <p class="muted-note">Main points, including approved all-coins bonuses. Extreme Demon points do not count here.</p>
+    <div id="leaderboard-list" aria-live="polite">Loading leaderboard…</div>
+  </section>
+  <section class="v10-board-section" role="tabpanel" id="leaderboards-extreme-panel" aria-labelledby="leaderboards-extreme-tab" hidden>
+    <h3>Extreme Demon Leaderboard</h3>
+    <p class="muted-note">Extreme Demon points only. Complete an Extreme Demon to enter this leaderboard.</p>
+    <div id="extreme-leaderboard-list" aria-live="polite">Loading leaderboard…</div>
+  </section>
+  <div class="button-row" style="margin-top:14px"><button type="button" class="action-btn" id="refresh-leaderboard">Refresh leaderboards</button></div>
 </section>
 <section data-panel="account" hidden aria-label="Player account">
   <div class="feature" id="signed-out">
@@ -487,7 +562,7 @@
     </div>
     <div id="account-achievements-panel" role="tabpanel" aria-labelledby="account-achievements-tab" data-account-panel="achievements" hidden>
       <div class="achievement-header"><div><h3>Achievements</h3><p>Unlock achievements through approved completions, coin claims and leaderboard milestones. Equip up to three titles to show off on the leaderboard.</p></div><button type="button" class="action-btn" id="achievement-refresh">Refresh achievements</button></div>
-      <div class="achievement-overview"><div class="achievement-overview-top"><strong id="achievement-count">— / 16</strong><span class="muted-note" id="achievement-percent">Achievement progress loads from your account.</span></div><div id="achievement-overview-bar"></div></div>
+      <div class="achievement-overview"><div class="achievement-overview-top"><strong id="achievement-count">— / 18</strong><span class="muted-note" id="achievement-percent">Achievement progress loads from your account.</span></div><div id="achievement-overview-bar"></div></div>
       <div class="achievement-equipment"><div class="achievement-equipment-head"><h4>Equipped titles</h4><span id="achievement-slot-count">0 / 3 equipped</span></div><p>Titles are cosmetic. Changes save automatically. If you lose eligibility, the title is removed and must be equipped again after you regain it.</p><div class="achievement-slots" id="achievement-slots"></div><p id="achievement-slot-hint" hidden>All three slots are filled. Remove a title to equip a different one.</p><div class="achievement-preview"><div class="achievement-preview-label">Leaderboard preview</div><div class="board-name" id="achievement-preview-name">Your username</div></div></div>
       <div id="achievement-status" class="status-line" role="status" aria-live="polite"></div>
       <div class="achievement-toolbar"><strong id="achievement-filter-heading">All achievements</strong><div class="achievement-filters" role="group" aria-label="Filter achievements"><button type="button" class="achievement-filter" data-achievement-filter="all" aria-pressed="true">All</button><button type="button" class="achievement-filter" data-achievement-filter="unlocked" aria-pressed="false">Unlocked</button><button type="button" class="achievement-filter" data-achievement-filter="locked" aria-pressed="false">Locked</button></div></div>
@@ -567,26 +642,6 @@
 // --- LVMC DATA: You can reorder levels and edit their points later. ---
 const levels = [
   {
-    "name": "Blade of Justice",
-    "difficulty": "extreme_demon",
-    "points": 84,
-    "category": "community",
-    "image": "https://pbs.twimg.com/media/HIxg15iXYAEdnTu?format=webp&name=large",
-    "source": "https://x.com/qmysticdesign/status/2057125615103357412",
-    "sourceLabel": "Thumbnail art credit: QMysticDesign ↗",
-    "description": "Blade of Justice is an Extreme Demon level selected through an LVMC community poll. Completing this level earns 84 Community points toward the {categoryTotal}-point Community Voted Levels maximum."
-  },
-  {
-    "name": "Bloodbath",
-    "difficulty": "extreme_demon",
-    "points": 77,
-    "category": "community",
-    "image": "bloodbath.jpg",
-    "source": "https://www.youtube.com/watch?v=JR981ToYoYA",
-    "sourceLabel": "Thumbnail image credit: Bloodbath showcase ↗",
-    "description": "Bloodbath, hosted and verified by Riot, is a legendary Extreme Demon collaboration known for its demanding ship gameplay and tight timings. Completing this level earns 77 Community points toward the {categoryTotal}-point Community Voted Levels maximum."
-  },
-  {
     "name": "RobTop Travel",
     "difficulty": "special",
     "points": 50,
@@ -595,116 +650,6 @@ const levels = [
     "sourceLabel": "Thumbnail art credit: Lairon GD showcase ↗",
     "description": "Completing RobTop Travel proves you have truly mastered this game, and you may finally call yourself a Geometry Dash pro. Completion earns 50 Main Level points toward the 202-point Main Level maximum.",
     "special": true
-  },
-  {
-    "name": "Cataclysm",
-    "difficulty": "extreme_demon",
-    "points": 49,
-    "category": "community",
-    "image": "cataclysm.png",
-    "source": "https://www.reddit.com/r/geometrydash/comments/1lv9gxk/i_make_level_thumbnails/",
-    "sourceLabel": "Thumbnail art credit: Reddit creator ↗",
-    "description": "Cataclysm by Ggb0y is a classic Extreme Demon known for its challenging wave and ship gameplay. Completing this level earns 49 Community points toward the {categoryTotal}-point Community Voted Levels maximum."
-  },
-  {
-    "name": "Sweater Weather",
-    "difficulty": "extreme_demon",
-    "points": 45,
-    "category": "community",
-    "image": "sweater-weather.png",
-    "source": "https://www.youtube.com/watch?v=y3Kk0ZvDqUM",
-    "sourceLabel": "Thumbnail image credit: Sweater Weather showcase ↗",
-    "description": "Sweater Weather is an entry-level Extreme Demon and the first level selected through an LVMC community poll. Completing this level earns 45 Community points toward the {categoryTotal}-point Community Voted Levels maximum."
-  },
-  {
-    "name": "Acu",
-    "difficulty": "extreme_demon",
-    "points": 45,
-    "category": "community",
-    "image": "https://pbs.twimg.com/media/E8vOqZaWEAM3jLn?format=webp&name=large",
-    "source": "https://x.com/zchilost/status/1426461482552864772",
-    "sourceLabel": "Thumbnail art credit: original X post ↗",
-    "description": "Acu is an Extreme Demon level selected through an LVMC community poll. Completing this level earns 45 Community points toward the {categoryTotal}-point Community Voted Levels maximum."
-  },
-  {
-    "name": "Supersonic",
-    "difficulty": "insane_demon",
-    "points": 38,
-    "category": "community",
-    "image": "supersonic.jpg",
-    "source": "https://www.youtube.com/watch?v=jKJVVn4N0Fk",
-    "sourceLabel": "Thumbnail image credit: Supersonic showcase ↗",
-    "description": "Supersonic is an Insane Demon level selected through an LVMC community poll. Completing this level earns 38 Community points toward the {categoryTotal}-point Community Voted Levels maximum."
-  },
-  {
-    "name": "Windy Landscape",
-    "difficulty": "insane_demon",
-    "points": 34,
-    "category": "community",
-    "image": "https://i.ytimg.com/vi/5PVyVI2xbiI/maxresdefault.jpg",
-    "source": "https://www.youtube.com/watch?v=5PVyVI2xbiI",
-    "sourceLabel": "Thumbnail image credit: Windy Landscape showcase ↗",
-    "description": "Windy Landscape is an Insane Demon level selected through an LVMC community poll. Completing this level earns 34 Community points toward the {categoryTotal}-point Community Voted Levels maximum."
-  },
-  {
-    "name": "Nine Circles",
-    "difficulty": "hard_demon",
-    "points": 29,
-    "category": "community",
-    "image": "nine-circles.jpg",
-    "source": "https://www.youtube.com/watch?v=LPl51rdl6-o",
-    "sourceLabel": "Thumbnail image credit: Nine Circles showcase ↗",
-    "description": "Nine Circles by Zobros is an iconic Hard Demon known for its challenging wave gameplay and flashing effects. Selected through a community vote, completing this level earns 29 Community points toward the {categoryTotal}-point Community Voted Levels maximum."
-  },
-  {
-    "name": "Sakupen Egg",
-    "difficulty": "medium_demon",
-    "points": 22,
-    "category": "community",
-    "image": "https://i.ytimg.com/vi/PLDMeLujlok/maxresdefault.jpg",
-    "source": "https://www.youtube.com/watch?v=PLDMeLujlok",
-    "sourceLabel": "Thumbnail image credit: Sakupen Egg showcase ↗",
-    "description": "Sakupen Egg is a Medium Demon level selected through an LVMC community poll. Completing this level earns 22 Community points toward the {categoryTotal}-point Community Voted Levels maximum."
-  },
-  {
-    "name": "B",
-    "difficulty": "medium_demon",
-    "points": 19,
-    "category": "community",
-    "image": "https://i.ytimg.com/vi/sDBcSs1cMqQ/maxresdefault.jpg",
-    "source": "https://www.youtube.com/watch?v=sDBcSs1cMqQ",
-    "sourceLabel": "Thumbnail image credit: B showcase ↗",
-    "description": "B is a Medium Demon level selected through an LVMC community poll. Completing this level earns 19 Community points toward the {categoryTotal}-point Community Voted Levels maximum."
-  },
-  {
-    "name": "iSpyWithMyLittleEye",
-    "difficulty": "easy_demon",
-    "points": 15,
-    "category": "community",
-    "image": "https://i.ytimg.com/vi/0i4MQbwfI1c/maxresdefault.jpg",
-    "source": "https://www.youtube.com/watch?v=0i4MQbwfI1c",
-    "sourceLabel": "Thumbnail image credit: iSpyWithMyLittleEye showcase ↗",
-    "description": "iSpyWithMyLittleEye is an Easy Demon level selected through an LVMC community poll. Completing this level earns 15 Community points toward the {categoryTotal}-point Community Voted Levels maximum."
-  },
-  {
-    "name": "Aperture",
-    "difficulty": "insane",
-    "points": 9,
-    "category": "community",
-    "image": "https://i.ytimg.com/vi/RTz0gkRik94/maxresdefault.jpg",
-    "source": "https://www.youtube.com/watch?v=RTz0gkRik94",
-    "sourceLabel": "Thumbnail image credit: Aperture showcase ↗",
-    "description": "Aperture is an Insane level selected through an LVMC community poll. Completing this level earns 9 Community points toward the {categoryTotal}-point Community Voted Levels maximum."
-  },
-  {
-    "name": "BIRDBRAIN",
-    "difficulty": "insane",
-    "points": 8,
-    "category": "community",
-    "image": "bird-brain.jpg",
-    "source": "https://www.youtube.com/watch?v=f16XwBFY9hU",
-    "sourceLabel": "Thumbnail image credit: BIRDBRAIN showcase ↗",
-    "description": "BIRDBRAIN is an Insane level selected through an LVMC community poll. Completing this level earns 8 Community points toward the {categoryTotal}-point Community Voted Levels maximum."
   },
   {
     "name": "Deadlocked",
@@ -867,6 +812,266 @@ const levels = [
     "points": 1,
     "image": "https://stpkukaif.github.io/GeometryDash/img/Stereo_Madness.webp",
     "source": "https://stpkukaif.github.io/GeometryDash/"
+  },
+  {
+    "name": "Acropolis",
+    "points": 40,
+    "difficulty": "insane_demon",
+    "category": "community",
+    "image": "https://preview.redd.it/acropolis-thumbnail-v0-snew54asio4c1.jpg?width=1080&crop=smart&auto=webp&s=884fa70ea942f9def29ed5b12bb123618eeb65e3",
+    "source": "https://www.reddit.com/r/geometrydash/comments/18c4c9e/acropolis_thumbnail/",
+    "sourceLabel": "View thumbnail source ↗",
+    "description": "Acropolis is a community-voted level. Completing it earns 40 Community points toward the {categoryTotal}-point Community Voted Levels maximum."
+  },
+  {
+    "name": "Supersonic",
+    "difficulty": "insane_demon",
+    "points": 38,
+    "category": "community",
+    "image": "supersonic.jpg",
+    "source": "https://www.youtube.com/watch?v=jKJVVn4N0Fk",
+    "sourceLabel": "Thumbnail image credit: Supersonic showcase ↗",
+    "description": "Supersonic is an Insane Demon level selected through an LVMC community poll. Completing this level earns 38 Community points toward the {categoryTotal}-point Community Voted Levels maximum."
+  },
+  {
+    "name": "Poltergeist",
+    "points": 36,
+    "difficulty": "insane_demon",
+    "category": "community",
+    "image": "https://i.ytimg.com/vi/byeSK14d4uw/maxresdefault.jpg",
+    "source": "https://www.youtube.com/watch?v=byeSK14d4uw",
+    "sourceLabel": "View thumbnail source ↗",
+    "description": "Poltergeist is a community-voted level. Completing it earns 36 Community points toward the {categoryTotal}-point Community Voted Levels maximum."
+  },
+  {
+    "name": "Windy Landscape",
+    "difficulty": "insane_demon",
+    "points": 34,
+    "category": "community",
+    "image": "https://i.ytimg.com/vi/5PVyVI2xbiI/maxresdefault.jpg",
+    "source": "https://www.youtube.com/watch?v=5PVyVI2xbiI",
+    "sourceLabel": "Thumbnail image credit: Windy Landscape showcase ↗",
+    "description": "Windy Landscape is an Insane Demon level selected through an LVMC community poll. Completing this level earns 34 Community points toward the {categoryTotal}-point Community Voted Levels maximum."
+  },
+  {
+    "name": "Nine Circles",
+    "difficulty": "hard_demon",
+    "points": 29,
+    "category": "community",
+    "image": "nine-circles.jpg",
+    "source": "https://www.youtube.com/watch?v=LPl51rdl6-o",
+    "sourceLabel": "Thumbnail image credit: Nine Circles showcase ↗",
+    "description": "Nine Circles by Zobros is an iconic Hard Demon known for its challenging wave gameplay and flashing effects. Selected through a community vote, completing this level earns 29 Community points toward the {categoryTotal}-point Community Voted Levels maximum."
+  },
+  {
+    "name": "Jawbreaker",
+    "points": 28,
+    "difficulty": "hard_demon",
+    "category": "community",
+    "image": "https://i.ytimg.com/vi/hM9-cLt7ZoY/maxresdefault.jpg",
+    "source": "https://www.youtube.com/watch?v=hM9-cLt7ZoY",
+    "sourceLabel": "View thumbnail source ↗",
+    "description": "Jawbreaker is a community-voted level. Completing it earns 28 Community points toward the {categoryTotal}-point Community Voted Levels maximum."
+  },
+  {
+    "name": "Sakupen Egg",
+    "difficulty": "medium_demon",
+    "points": 22,
+    "category": "community",
+    "image": "https://i.ytimg.com/vi/PLDMeLujlok/maxresdefault.jpg",
+    "source": "https://www.youtube.com/watch?v=PLDMeLujlok",
+    "sourceLabel": "Thumbnail image credit: Sakupen Egg showcase ↗",
+    "description": "Sakupen Egg is a Medium Demon level selected through an LVMC community poll. Completing this level earns 22 Community points toward the {categoryTotal}-point Community Voted Levels maximum."
+  },
+  {
+    "name": "Skeletal Shenanigans",
+    "points": 21,
+    "difficulty": "medium_demon",
+    "category": "community",
+    "image": "https://i.ytimg.com/vi/AKqLAchDj4k/maxresdefault.jpg",
+    "source": "https://www.youtube.com/watch?v=AKqLAchDj4k",
+    "sourceLabel": "View thumbnail source ↗",
+    "description": "Skeletal Shenanigans is a community-voted level. Completing it earns 21 Community points toward the {categoryTotal}-point Community Voted Levels maximum."
+  },
+  {
+    "name": "B",
+    "difficulty": "medium_demon",
+    "points": 19,
+    "category": "community",
+    "image": "https://i.ytimg.com/vi/sDBcSs1cMqQ/maxresdefault.jpg",
+    "source": "https://www.youtube.com/watch?v=sDBcSs1cMqQ",
+    "sourceLabel": "Thumbnail image credit: B showcase ↗",
+    "description": "B is a Medium Demon level selected through an LVMC community poll. Completing this level earns 19 Community points toward the {categoryTotal}-point Community Voted Levels maximum."
+  },
+  {
+    "name": "Change of Scene",
+    "points": 17,
+    "difficulty": "easy_demon",
+    "category": "community",
+    "image": "https://i.ytimg.com/vi/RoazdzhDEIs/maxresdefault.jpg",
+    "source": "https://www.youtube.com/watch?v=RoazdzhDEIs",
+    "sourceLabel": "View thumbnail source ↗",
+    "description": "Change of Scene is a community-voted level. Completing it earns 17 Community points toward the {categoryTotal}-point Community Voted Levels maximum."
+  },
+  {
+    "name": "Problematic",
+    "points": 17,
+    "difficulty": "easy_demon",
+    "category": "community",
+    "image": "https://preview.redd.it/what-level-should-i-make-a-thumbnail-for-v0-1hkaywkurjgg1.jpg?width=1080&crop=smart&auto=webp&s=9c94a40b6b858bab2c9f716bd3b115453b2bd9f3",
+    "source": "https://www.reddit.com/r/geometrydash/comments/1qrh7ot/what_level_should_i_make_a_thumbnail_for/",
+    "sourceLabel": "View thumbnail source ↗",
+    "description": "Problematic is a community-voted level. Completing it earns 17 Community points toward the {categoryTotal}-point Community Voted Levels maximum."
+  },
+  {
+    "name": "iSpyWithMyLittleEye",
+    "difficulty": "easy_demon",
+    "points": 15,
+    "category": "community",
+    "image": "https://i.ytimg.com/vi/0i4MQbwfI1c/maxresdefault.jpg",
+    "source": "https://www.youtube.com/watch?v=0i4MQbwfI1c",
+    "sourceLabel": "Thumbnail image credit: iSpyWithMyLittleEye showcase ↗",
+    "description": "iSpyWithMyLittleEye is an Easy Demon level selected through an LVMC community poll. Completing this level earns 15 Community points toward the {categoryTotal}-point Community Voted Levels maximum."
+  },
+  {
+    "name": "Retro Circles",
+    "points": 14,
+    "difficulty": "easy_demon",
+    "category": "community",
+    "image": "https://i.ytimg.com/vi/96bmYkj7vR4/maxresdefault.jpg",
+    "source": "https://www.youtube.com/watch?v=96bmYkj7vR4",
+    "sourceLabel": "View thumbnail source ↗",
+    "description": "Retro Circles is a community-voted level. Completing it earns 14 Community points toward the {categoryTotal}-point Community Voted Levels maximum."
+  },
+  {
+    "name": "Ultra Paracosm",
+    "points": 14,
+    "difficulty": "easy_demon",
+    "category": "community",
+    "image": "https://preview.redd.it/a-potential-new-hardest-nine-circles-level-has-been-verified-v0-yrqp2ciihnwg1.jpeg?width=1080&crop=smart&auto=webp&s=99e647ec45c5bfdbd2fc6fe3572b5204853a5156",
+    "source": "https://www.reddit.com/r/geometrydash/comments/1ss85ot/a_potential_new_hardest_nine_circles_level_has/",
+    "sourceLabel": "View thumbnail source ↗",
+    "description": "Ultra Paracosm is a community-voted level. Completing it earns 14 Community points toward the {categoryTotal}-point Community Voted Levels maximum."
+  },
+  {
+    "name": "Platinum Adventure",
+    "points": 14,
+    "difficulty": "easy_demon",
+    "category": "community",
+    "image": "https://cdna.artstation.com/p/assets/images/images/078/201/744/large/shyze-platinum-adventure.jpg?1721465361",
+    "source": "https://www.artstation.com/artwork/8bQ89q",
+    "sourceLabel": "View thumbnail source ↗",
+    "description": "Platinum Adventure is a community-voted level. Completing it earns 14 Community points toward the {categoryTotal}-point Community Voted Levels maximum."
+  },
+  {
+    "name": "phjork",
+    "points": 13,
+    "difficulty": "easy_demon",
+    "category": "community",
+    "image": "https://i.ytimg.com/vi/bHqD1kBpnEc/maxresdefault.jpg",
+    "source": "https://www.youtube.com/watch?v=bHqD1kBpnEc",
+    "sourceLabel": "View thumbnail source ↗",
+    "description": "phjork is a community-voted level. Completing it earns 13 Community points toward the {categoryTotal}-point Community Voted Levels maximum."
+  },
+  {
+    "name": "Shiver",
+    "points": 12,
+    "difficulty": "easy_demon",
+    "category": "community",
+    "image": "https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com/f/c4789bf3-accc-4daf-a08a-8e792aa16d86/dmchra7-4d66aff8-1aad-4464-b5fe-ef538d4da309.png/v1/fill/w_1280,h_719,q_80,strp/_gd_oc_shiver_by_457r4l_dmchra7-fullview.jpg?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1cm46YXBwOjdlMGQxODg5ODIyNjQzNzNhNWYwZDQxNWVhMGQyNmUwIiwiaXNzIjoidXJuOmFwcDo3ZTBkMTg4OTgyMjY0MzczYTVmMGQ0MTVlYTBkMjZlMCIsIm9iaiI6W1t7ImhlaWdodCI6Ijw9NzE5IiwicGF0aCI6Ii9mL2M0Nzg5YmYzLWFjY2MtNGRhZi1hMDhhLThlNzkyYWExNmQ4Ni9kbWNocmE3LTRkNjZhZmY4LTFhYWQtNDQ2NC1iNWZlLWVmNTM4ZDRkYTMwOS5wbmciLCJ3aWR0aCI6Ijw9MTI4MCJ9XV0sImF1ZCI6WyJ1cm46c2VydmljZTppbWFnZS5vcGVyYXRpb25zIl19.COYoX4pAttf_RJfv8gGedJA8ihFdlQHiy-N794noktk",
+    "source": "https://www.deviantart.com/457r4l/art/(GD-OC)-Shiver-1351239775",
+    "sourceLabel": "View thumbnail source ↗",
+    "description": "Shiver is a community-voted level. Completing it earns 12 Community points toward the {categoryTotal}-point Community Voted Levels maximum."
+  },
+  {
+    "name": "The Nightmare",
+    "points": 12,
+    "difficulty": "easy_demon",
+    "category": "community",
+    "image": "https://i.ytimg.com/vi/z89-n-1GStc/maxresdefault.jpg",
+    "source": "https://www.youtube.com/watch?v=z89-n-1GStc",
+    "sourceLabel": "View thumbnail source ↗",
+    "description": "The Nightmare is a community-voted level. Completing it earns 12 Community points toward the {categoryTotal}-point Community Voted Levels maximum."
+  },
+  {
+    "name": "Aperture",
+    "difficulty": "insane",
+    "points": 9,
+    "category": "community",
+    "image": "https://i.ytimg.com/vi/RTz0gkRik94/maxresdefault.jpg",
+    "source": "https://www.youtube.com/watch?v=RTz0gkRik94",
+    "sourceLabel": "Thumbnail image credit: Aperture showcase ↗",
+    "description": "Aperture is an Insane level selected through an LVMC community poll. Completing this level earns 9 Community points toward the {categoryTotal}-point Community Voted Levels maximum."
+  },
+  {
+    "name": "BIRDBRAIN",
+    "difficulty": "insane",
+    "points": 8,
+    "category": "community",
+    "image": "bird-brain.jpg",
+    "source": "https://www.youtube.com/watch?v=f16XwBFY9hU",
+    "sourceLabel": "Thumbnail image credit: BIRDBRAIN showcase ↗",
+    "description": "BIRDBRAIN is an Insane level selected through an LVMC community poll. Completing this level earns 8 Community points toward the {categoryTotal}-point Community Voted Levels maximum."
+  },
+  {
+    "name": "Retray",
+    "points": 1,
+    "difficulty": "easy",
+    "category": "community",
+    "image": "https://i.ytimg.com/vi/0HZB2jWF394/maxresdefault.jpg",
+    "source": "https://www.youtube.com/watch?v=0HZB2jWF394",
+    "sourceLabel": "View thumbnail source ↗",
+    "description": "Retray is a community-voted level. Completing it earns 1 Community point toward the {categoryTotal}-point Community Voted Levels maximum."
+  },
+  {
+    "name": "Blade of Justice",
+    "difficulty": "extreme_demon",
+    "points": 84,
+    "category": "extreme",
+    "image": "https://pbs.twimg.com/media/HIxg15iXYAEdnTu?format=webp&name=large",
+    "source": "https://x.com/qmysticdesign/status/2057125615103357412",
+    "sourceLabel": "Thumbnail art credit: QMysticDesign ↗",
+    "description": "Blade of Justice is an Extreme Demon level selected through an LVMC community poll. Completing this level earns 84 Extreme Demon points toward the {categoryTotal}-point Community Voted Extreme Demons maximum."
+  },
+  {
+    "name": "Bloodbath",
+    "difficulty": "extreme_demon",
+    "points": 77,
+    "category": "extreme",
+    "image": "bloodbath.jpg",
+    "source": "https://www.youtube.com/watch?v=JR981ToYoYA",
+    "sourceLabel": "Thumbnail image credit: Bloodbath showcase ↗",
+    "description": "Bloodbath, hosted and verified by Riot, is a legendary Extreme Demon collaboration known for its demanding ship gameplay and tight timings. Completing this level earns 77 Extreme Demon points toward the {categoryTotal}-point Community Voted Extreme Demons maximum."
+  },
+  {
+    "name": "Cataclysm",
+    "difficulty": "extreme_demon",
+    "points": 49,
+    "category": "extreme",
+    "image": "cataclysm.png",
+    "source": "https://www.reddit.com/r/geometrydash/comments/1lv9gxk/i_make_level_thumbnails/",
+    "sourceLabel": "Thumbnail art credit: Reddit creator ↗",
+    "description": "Cataclysm by Ggb0y is a classic Extreme Demon known for its challenging wave and ship gameplay. Completing this level earns 49 Extreme Demon points toward the {categoryTotal}-point Community Voted Extreme Demons maximum."
+  },
+  {
+    "name": "Sweater Weather",
+    "difficulty": "extreme_demon",
+    "points": 45,
+    "category": "extreme",
+    "image": "sweater-weather.png",
+    "source": "https://www.youtube.com/watch?v=y3Kk0ZvDqUM",
+    "sourceLabel": "Thumbnail image credit: Sweater Weather showcase ↗",
+    "description": "Sweater Weather is an entry-level Extreme Demon and the first level selected through an LVMC community poll. Completing this level earns 45 Extreme Demon points toward the {categoryTotal}-point Community Voted Extreme Demons maximum."
+  },
+  {
+    "name": "Acu",
+    "difficulty": "extreme_demon",
+    "points": 45,
+    "category": "extreme",
+    "image": "https://pbs.twimg.com/media/E8vOqZaWEAM3jLn?format=webp&name=large",
+    "source": "https://x.com/zchilost/status/1426461482552864772",
+    "sourceLabel": "Thumbnail art credit: original X post ↗",
+    "description": "Acu is an Extreme Demon level selected through an LVMC community poll. Completing this level earns 45 Extreme Demon points toward the {categoryTotal}-point Community Voted Extreme Demons maximum."
   }
 ]
 // Image URLs were selected from screenshots of the actual RobTop levels, with RobTop Travel using credited showcase thumbnail art.
@@ -903,8 +1108,15 @@ function levelImage(level,i,klass){
 }
 // V8: Keep RobTop Travel and The Challenge with the 22 official main levels.
 // Discord-voted entries have category "community"; all others default to "main".
-const mainLevels=levels.filter(l=>l.category!=='community');
+const mainLevels=levels.filter(l=>(l.category||'main')==='main');
 const communityLevels=levels.filter(l=>l.category==='community');
+const extremeLevels=levels.filter(l=>l.category==='extreme');
+const rebornLevels=levels.filter(l=>l.category==='reborn');
+const categoryLabels={main:'Main Levels',community:'Community Voted Levels',extreme:'Community Voted Extreme Demons',reborn:'Main Levels Reborn'};
+const categoryLists={main:mainLevels,community:communityLevels,extreme:extremeLevels,reborn:rebornLevels};
+const categoryOrder=['main','community','extreme','reborn'];
+const extremeTotalPoints=extremeLevels.reduce((sum,l)=>sum+l.points,0);
+const rebornTotalPoints=rebornLevels.reduce((sum,l)=>sum+l.points,0);
 const mainTotalPoints=mainLevels.reduce((sum,l)=>sum+l.points,0);
 const communityTotalPoints=communityLevels.reduce((sum,l)=>sum+l.points,0);
 // RobTop Travel and The Challenge do not have 3 collectible coins.
@@ -922,6 +1134,14 @@ document.getElementById('community-level-label').textContent=communityLevels.len
 document.getElementById('main-points-card').textContent=mainTotalWithCoins;
 document.getElementById('main-coin-breakdown').textContent=`${mainTotalPoints} base points + ${maxCoinBonus} all-coins bonus points`;
 document.getElementById('community-points-card').textContent=communityTotalPoints;
+document.getElementById('extreme-count').textContent=extremeLevels.length;
+document.getElementById('extreme-total').textContent=extremeTotalPoints+' pts';
+document.getElementById('extreme-count-card').textContent=extremeLevels.length;
+document.getElementById('extreme-points-card').textContent=extremeTotalPoints;
+document.getElementById('reborn-count-card').textContent=rebornLevels.length;
+document.getElementById('reborn-points-card').textContent=rebornTotalPoints;
+document.getElementById('reborn-category-stats').hidden=rebornLevels.length===0;
+document.getElementById('reborn-soon').hidden=rebornLevels.length>0;
 // V9.1: use local assets, including all five Demon difficulties for future additions.
 // When adding a level, keep its difficulty field consistent with Supabase levels.difficulty.
 const difficultyLabels=Object.freeze({easy:'Easy',normal:'Normal',hard:'Hard',harder:'Harder',insane:'Insane',easy_demon:'Easy Demon',medium_demon:'Medium Demon',hard_demon:'Hard Demon',insane_demon:'Insane Demon',extreme_demon:'Extreme Demon',special:'Special level'});
@@ -975,6 +1195,8 @@ function renderRankedLevels(group,listId,categoryName,categoryTotal){
 }
 renderRankedLevels(mainLevels,'main-list','Main Level',mainTotalPoints);
 renderRankedLevels(communityLevels,'community-list','Community Voted Level',communityTotalPoints);
+renderRankedLevels(extremeLevels,'extreme-list','Community Voted Extreme Demon',extremeTotalPoints);
+renderRankedLevels(rebornLevels,'reborn-list','Main Level Reborn',rebornTotalPoints);
 </script>
 
 <script type="module">
@@ -984,6 +1206,7 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 const SUPABASE_URL = 'https://rhgehmrfhdhgjqkpjrnf.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_TbCInOpQXXeSlapQCgEvWA_lopVYmt_';
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
 const $ = (id) => document.getElementById(id);
 let currentUser = null;
 let isAdmin = false;
@@ -1038,26 +1261,31 @@ function clear(el){el.replaceChildren();}
 // V9.5: achievement definitions are presentation only; eligibility comes from Supabase.
 const ACHIEVEMENTS=[
  ['insanely_dedicated','Insanely Dedicated','Complete all official RobTop Insane levels.','#ff9e67','flame','levels'],
- ['community_explorer','Community Explorer','Complete any level from the Community Voted Levels list.','#8ddcff','users','levels'],
- ['easy_demon','Easy Demon','Complete at least one Easy Demon from either rankings list.','#a3dbb1','shield','demons'],
+ ['community_explorer','Community Explorer','Complete any community-voted level, including the Extreme Demon list.','#8ddcff','users','levels'],
+ ['easy_demon','Easy Demon','Complete at least one Easy Demon.','#a3dbb1','shield','demons'],
  ['demon_slayer','Demon Slayer','Complete all three official RobTop Demon levels.','#ff8585','swords','levels'],
  ['medium_demon','Medium Demon','Complete at least one Medium Demon from the Community Voted Levels list.','#79b9ff','shield','demons'],
  ['robtop_shenanigans','RobTop Shenanigans','Complete all 23 Main Levels, excluding RobTop Travel.','#9cdacb','gamepad','levels'],
  ['coin_master','Coin Master','Collect all 66 coins across the 22 official RobTop Main Levels.','#e9c65d','coins','coins'],
  ['hard_demon','Hard Demon','Complete at least one Hard Demon from the Community Voted Levels list.','#ed9ac4','shield','demons'],
  ['insane_demon','Insane Demon','Complete at least one Insane Demon from the Community Voted Levels list.','#bd9aff','shield','demons'],
+ ['grandma_demon','Grandma Demon','Complete the current #1 Community Voted Level.','#eab6d3','skull','levels'],
  ['main_level_master','Main Level Master','Complete RobTop Travel.','#ffab6b','crown','levels'],
- ['extreme_demon','Extreme Demon','Complete at least one Extreme Demon from the Community Voted Levels list.','#ff626b','shield','demons'],
+ ['extreme_demon','Extreme Demon','Complete at least one Extreme Demon from the Community Voted Extreme Demons list.','#ff626b','shield','demons'],
  ['demon_destroyer','Demon Destroyer','Complete at least one Demon of each of the five Demon difficulties.','#f58baf','swords','difficulties'],
- ['grandpa_demon','Grandpa Demon','Complete the current #1 Community Voted Level.','#c6a5ed','skull','levels'],
- ['perfectionist','Perfectionist','Obtain every possible point across both rankings lists.','#8cddff','gem','points'],
- ['geometry_dasher','Geometry Dasher','Reach #1 on the LVMC leaderboard.','#ffe8a3','crown','rank'],
+ ['grandpa_demon','Grandpa Demon','Complete the current #1 Community Voted Extreme Demon.','#c6a5ed','skull','levels'],
+ ['perfectionist','Perfectionist','Obtain every possible point across all released rankings lists.','#8cddff','gem','points'],
+ ['geometry_dasher','Geometry Dasher','Reach #1 on the Main Levels leaderboard.','#ffe8a3','crown','rank'],
+ ['extreme_geometry_dasher','Extreme Geometry Dasher','Reach #1 on the Extreme Demon leaderboard.','#ff8b8b','crown','rank'],
  ['absolute_madness','Absolute Madness','Unlock all possible achievements.','#f9d66d','trophy','achievements']
 ].map(([key,name,description,color,icon,unit])=>({key,name,description,color,icon,unit}));
 const ACHIEVEMENT_MAP=new Map(ACHIEVEMENTS.map(a=>[a.key,a]));
 const RECLAIM_EVENT='achievement_geometry_dasher_reclaimed';
 const GRANDPA_RECLAIM_EVENT='achievement_grandpa_demon_reclaimed';
-const ACHIEVEMENT_EVENTS=[...ACHIEVEMENTS.map(a=>'achievement_'+a.key),RECLAIM_EVENT,GRANDPA_RECLAIM_EVENT];
+const GRANDMA_RECLAIM_EVENT='achievement_grandma_demon_reclaimed';
+const EXTREME_RECLAIM_EVENT='achievement_extreme_geometry_dasher_reclaimed';
+const RECLAIM_KEYS=Object.freeze({[RECLAIM_EVENT]:'geometry_dasher',[GRANDPA_RECLAIM_EVENT]:'grandpa_demon',[GRANDMA_RECLAIM_EVENT]:'grandma_demon',[EXTREME_RECLAIM_EVENT]:'extreme_geometry_dasher'});
+const ACHIEVEMENT_EVENTS=[...ACHIEVEMENTS.map(a=>'achievement_'+a.key),...Object.keys(RECLAIM_KEYS)];
 const ICON_PATHS={
  users:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75',
  skull:'M12 2a9 9 0 0 0-9 9c0 4 2 6 5 7v4h8v-4c3-1 5-3 5-7a9 9 0 0 0-9-9ZM10 22v-3M14 22v-3M9 9.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 1 0 0-3ZM15 9.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 1 0 0-3ZM12 15h.01',
@@ -1099,17 +1327,21 @@ function clearAchievementSession(){
 }
 function equippedRows(){return achievementRows.filter(a=>a.is_unlocked&&a.equipped_slot!=null).sort((a,b)=>a.equipped_slot-b.equipped_slot);}
 // Same #1 rule as Supabase: highest points, then lowest ID.
-function currentCommunityTop(){
- return (achievementAvailable||[]).filter(l=>l.category==='community').sort((a,b)=>Number(b.points)-Number(a.points)||Number(a.id)-Number(b.id))[0]||null;
+function currentCategoryTop(category){
+ return (achievementAvailable||[]).filter(l=>l.category===category).sort((a,b)=>Number(b.points)-Number(a.points)||Number(a.id)-Number(b.id))[0]||null;
 }
+function currentCommunityTop(){return currentCategoryTop('community');}
+function currentExtremeTop(){return currentCategoryTop('extreme');}
 function achievementFuture(key){
  if(!achievementAvailable)return false;
- const has=d=>achievementAvailable.some(l=>l.category==='community'&&l.difficulty===d);
+ const has=d=>achievementAvailable.some(l=>l.category===(d==='extreme_demon'?'extreme':'community')&&l.difficulty===d);
  const missing=['medium_demon','hard_demon','insane_demon','extreme_demon'].some(d=>!has(d))||!achievementAvailable.some(l=>l.difficulty==='easy_demon');
  if(['medium_demon','hard_demon','insane_demon','extreme_demon'].includes(key))return !has(key);
  if(key==='easy_demon')return !achievementAvailable.some(l=>l.difficulty==='easy_demon');
- if(key==='community_explorer'||key==='grandpa_demon')return !currentCommunityTop();
- return key==='demon_destroyer'?missing:key==='absolute_madness'&&(missing||!currentCommunityTop());
+ if(key==='community_explorer')return !currentCommunityTop()&&!currentExtremeTop();
+ if(key==='grandma_demon')return !currentCommunityTop();
+ if(key==='grandpa_demon'||key==='extreme_geometry_dasher')return !currentExtremeTop();
+ return key==='demon_destroyer'?missing:key==='absolute_madness'&&(missing||!currentCommunityTop()||!currentExtremeTop());
 }
 function achievementProgress(current,target,color,label){
  const bar=element('div','achievement-progress');bar.setAttribute('role','progressbar');bar.setAttribute('aria-label',label);bar.setAttribute('aria-valuemin','0');bar.setAttribute('aria-valuemax',String(Math.max(1,target)));bar.setAttribute('aria-valuenow',String(Math.max(0,Math.min(current,Math.max(1,target)))));
@@ -1147,9 +1379,9 @@ function renderAchievements(){
   const head=element('div','achievement-card-head'),text=element('div','achievement-card-text');text.append(achievementName(element('h4','',a.name),a,unlocked),element('p','',a.description));head.append(achievementIconBox(a,!unlocked),text);card.append(head);
   const state=element('div','achievement-card-status');state.append(element('span',unlocked?'unlocked-label':future?'future-label':'locked-label',unlocked?'✓ Unlocked':future?'Not yet obtainable':'Locked'));
   if(equippedNow)state.append(element('span','unlocked-label','Equipped'));card.append(state);
-  if(a.key==='geometry_dasher')card.append(element('p','','Only the current #1 player qualifies. Losing first place removes this title.'));
-  if(a.key==='grandpa_demon'){
-   const top=currentCommunityTop();
+  if(['geometry_dasher','extreme_geometry_dasher'].includes(a.key))card.append(element('p','','Only the current #1 player on this leaderboard qualifies. Losing first place removes this title.'));
+  if(['grandpa_demon','grandma_demon'].includes(a.key)){
+   const top=a.key==='grandpa_demon'?currentExtremeTop():currentCommunityTop();
    if(top)card.append(element('p','','Current #1: '+top.name+'.'));
    card.append(element('p','','If you no longer have an approved completion of the current #1, this title is removed.'));
   }
@@ -1205,6 +1437,42 @@ async function changeEquipped(key){
 }
 $('achievement-refresh').addEventListener('click',()=>loadAchievements());
 document.querySelectorAll('[data-achievement-filter]').forEach(b=>b.addEventListener('click',()=>{achievementFilter=b.dataset.achievementFilter;renderAchievements();}));
+
+// The two independent view selectors only change visibility; data and scores stay intact.
+function bindViewTabs(id, beforeChange){
+  const tabs=Array.from(document.getElementById(id).querySelectorAll('[role="tab"]'));
+  const panels=tabs.map(tab=>document.getElementById(tab.getAttribute('aria-controls')));
+  let selected=tabs.findIndex(tab=>tab.getAttribute('aria-selected')==='true');
+  function activate(next,focus=false){
+    if(next!==selected){
+      beforeChange?.(panels[selected]);
+      tabs.forEach((tab,i)=>{
+        tab.setAttribute('aria-selected',String(i===next));
+        tab.tabIndex=i===next?0:-1;
+        panels[i].hidden=i!==next;
+      });
+      selected=next;
+    }
+    if(focus)tabs[next].focus();
+  }
+  tabs.forEach((tab,i)=>{
+    tab.addEventListener('click',()=>activate(i));
+    tab.addEventListener('keydown',event=>{
+      const key=event.key;
+      if(!['ArrowLeft','ArrowRight','Home','End'].includes(key))return;
+      event.preventDefault();
+      activate(key==='Home'?0:key==='End'?tabs.length-1:(i+(key==='ArrowRight'?1:tabs.length-1))%tabs.length,true);
+    });
+  });
+}
+bindViewTabs('rankings-tabs', outgoing=>{
+  // Closing hidden level cards also stops any soundtrack playing in them.
+  outgoing.querySelectorAll('details[open]').forEach(details=>details.open=false);
+});
+bindViewTabs('leaderboards-tabs', ()=>{
+  closeAchievementTooltip();
+  closeCompletionPreview();
+});
 
 function switchTab(tab) {
   if(tab==='admin' && !isAdmin) tab='rankings';
@@ -1377,8 +1645,8 @@ async function loadNotifications(kind){
     const level=c?nameForLevel(c.level_id):'A completion';
     const player=c?(names.get(c.user_id)||'A player'):'A player';
     const unread=n.read_at===null;
-    const reclaim=n.event_type===RECLAIM_EVENT||n.event_type===GRANDPA_RECLAIM_EVENT;
-    const achievement=ACHIEVEMENT_MAP.get(n.event_type===RECLAIM_EVENT?'geometry_dasher':n.event_type===GRANDPA_RECLAIM_EVENT?'grandpa_demon':n.event_type.replace(/^achievement_/,''));
+    const reclaim=Object.hasOwn(RECLAIM_KEYS,n.event_type);
+    const achievement=ACHIEVEMENT_MAP.get(RECLAIM_KEYS[n.event_type]||n.event_type.replace(/^achievement_/,''));
     const row=element('div','notification-item'+(unread?' unread':'')+(achievement?' achievement':''));
     const symbolClass=n.event_type==='coin_approved'?'approved':n.event_type==='coin_rejected'?'rejected':n.event_type==='coin_resubmitted'?'resubmitted':n.event_type;
     const symbol=element('span','notification-symbol '+symbolClass,
@@ -1390,7 +1658,7 @@ async function loadNotifications(kind){
     if(achievement){
       const heading=element('strong','notification-achievement-title',reclaim?`${achievement.name} reclaimed!`:`Achievement unlocked: ${achievement.name}!`);
       achievementName(heading,achievement);
-      const detail=reclaim?(achievement.key==='grandpa_demon'?"You've regained eligibility for Grandpa Demon by having an approved completion of the current #1 Community Voted Level. You can equip the title again!":"You've reclaimed the #1 spot on the LVMC leaderboard and are once again eligible to equip the Geometry Dasher title!"):achievement.key==='geometry_dasher'?"Congratulations! You've reached #1 on the LVMC leaderboard and unlocked the Geometry Dasher title.":achievement.key==='coin_master'?"Congratulations! You've collected all 66 coins across the 22 official RobTop Main Levels and earned the golden Coin Master title.":`Congratulations! You've earned ${achievement.name}. Visit My account → Achievements to view your current eligibility and equip titles.`;
+      const detail=reclaim?("You've regained eligibility for "+achievement.name+". You can equip the title again!"):achievement.key==='coin_master'?"Congratulations! You've collected all 66 coins across the 22 official RobTop Main Levels and earned the golden Coin Master title.":'Congratulations! You earned '+achievement.name+'. Visit My account → Achievements to view your current eligibility and equip titles.';
       message.append(heading,detail);
     }else if(n.event_type==='approved')message.append(element('strong','',level),' was approved!');
     else if(n.event_type==='rejected')message.append(element('strong','',level),' was rejected.');
@@ -1525,7 +1793,7 @@ function showAchievementTooltip(button,username,a,pinned=false){
   cancelAchievementHide();achievementAnchor=button;achievementPinned=pinned||achievementPinned;
   achievementAccent(achievementTooltip,a);
   achievementHeading.replaceChildren(achievementIcon(a.icon),achievementName(element('span','',a.name+' Achievement'),a));
-  achievementDescription.textContent=a.description+(a.key==='geometry_dasher'?' Only the current #1 player qualifies.':a.key==='grandpa_demon'?' Only players with an approved completion of the current #1 community level qualify.':a.key==='absolute_madness'?` All ${ACHIEVEMENTS.length-1} other achievements must be unlocked simultaneously.`:'');
+  achievementDescription.textContent=a.description+(['geometry_dasher','extreme_geometry_dasher'].includes(a.key)?' Only the current #1 player on this leaderboard qualifies.':['grandpa_demon','grandma_demon'].includes(a.key)?' Only players with an approved completion of this list’s current #1 qualify.':a.key==='absolute_madness'?` All ${ACHIEVEMENTS.length-1} other achievements must be unlocked simultaneously.`:'');
   achievementUnlocked.textContent='✓ Unlocked by '+username;
   achievementTooltip.hidden=false;
   button.setAttribute('aria-expanded','true');button.setAttribute('aria-describedby',achievementTooltip.id);
@@ -1575,7 +1843,7 @@ const completionPreviewLegend=element('div','completion-preview-legend');complet
 function completionPreviewCoin(){const coin=element('span','completion-preview-coin');coin.setAttribute('role','img');coin.setAttribute('aria-label','Approved all 3 coins');coin.title='Approved all 3 coins (+3 points)';coin.append(achievementIcon('coins'));return coin;}
 completionPreviewLegend.append(completionPreviewCoin(),element('span','','Approved all-coins completion (+3 Main points)'));
 completionPreview.append(completionPreviewHead,completionPreviewBody,completionPreviewLegend);document.body.append(completionPreview);
-const completionPreviewRanks={main:new Map(mainLevels.map((l,i)=>[l.name,i+1])),community:new Map(communityLevels.map((l,i)=>[l.name,i+1]))};
+const completionPreviewRanks=Object.fromEntries(categoryOrder.map(c=>[c,new Map(categoryLists[c].map((l,i)=>[l.name,i+1]))]));
 let completionPreviewAnchor=null,completionPreviewPinned=false,completionPreviewRows=null,completionPreviewToken=0,completionPreviewHideTimer=null,completionPreviewFetchTimer=null,completionPreviewSuppressFocus=false;
 function cancelCompletionPreviewHide(){clearTimeout(completionPreviewHideTimer);completionPreviewHideTimer=null;}
 function closeCompletionPreview(restoreFocus=false){
@@ -1603,25 +1871,24 @@ function positionCompletionPreview(){
 function renderCompletionPreview(){
   if(!completionPreviewAnchor||!completionPreviewRows)return;
   const w=document.documentElement.clientWidth,h=window.innerHeight;
-  const main=completionPreviewRows.filter(r=>r.category==='main'),community=completionPreviewRows.filter(r=>r.category==='community');
-  const stacked=w<490,available=Math.max(1,w-24-32),columnWidth=206;
-  // Allocate enough columns to fit the viewport height when width permits. When it
-  // does not, keep both categories readable and scroll vertically inside the popup.
+  const categories=categoryOrder.filter(c=>categoryLists[c].length>0||completionPreviewRows.some(r=>r.category===c));
+  const groupsRows=categories.map(c=>completionPreviewRows.filter(r=>r.category===c));
+  const stacked=w<Math.max(490,categories.length*215),available=Math.max(1,w-24-32),columnWidth=206;
   const maxRows=Math.max(1,Math.floor((h-142)/25));
-  const desired=[main,community].map(rows=>Math.max(1,Math.ceil(rows.length/maxRows)));
-  const capacity=stacked?1:Math.max(2,Math.floor((available-29+10)/(columnWidth+10)));
-  const counts=[1,1];
-  while(!stacked&&counts[0]+counts[1]<capacity){
-    const candidates=[0,1].filter(i=>counts[i]<desired[i]);if(!candidates.length)break;
-    candidates.sort((a,b)=>Math.ceil([main,community][b].length/counts[b])-Math.ceil([main,community][a].length/counts[a]));counts[candidates[0]]++;
+  const desired=groupsRows.map(rows=>Math.max(1,Math.ceil(rows.length/maxRows)));
+  const capacity=stacked?1:Math.max(categories.length,Math.floor((available-(categories.length-1)*19+10)/(columnWidth+10)));
+  const counts=categories.map(()=>1);
+  while(!stacked&&counts.reduce((a,b)=>a+b,0)<capacity){
+    const candidates=categories.map((_,i)=>i).filter(i=>counts[i]<desired[i]);if(!candidates.length)break;
+    candidates.sort((a,b)=>Math.ceil(groupsRows[b].length/counts[b])-Math.ceil(groupsRows[a].length/counts[a]));counts[candidates[0]]++;
   }
   const groupWidth=n=>n*columnWidth+(n-1)*10;
-  completionPreview.style.width=Math.min(w-24,stacked?340:groupWidth(counts[0])+groupWidth(counts[1])+29+32)+'px';
+  completionPreview.style.width=Math.min(w-24,stacked?340:counts.reduce((total,n)=>total+groupWidth(n),0)+(categories.length-1)*29+32)+'px';
   const groups=element('div','completion-preview-groups'+(stacked?' stacked':''));
-  groups.style.gridTemplateColumns=`minmax(0,${groupWidth(counts[0])}fr) minmax(0,${groupWidth(counts[1])+15}fr)`;
+  groups.style.gridTemplateColumns=counts.map((n,i)=>`minmax(0,${groupWidth(n)+(i?15:0)}fr)`).join(' ');
   function addGroup(category,rows,total,n){
     const section=element('section','completion-preview-group '+category);
-    section.append(element('h3','completion-preview-group-title',category==='main'?'Main Levels':'Community Voted Levels'),element('div','completion-preview-count',`${rows.length} / ${total} completed`));
+    section.append(element('h3','completion-preview-group-title',categoryLabels[category]),element('div','completion-preview-count',`${rows.length} / ${total} completed`));
     if(!rows.length){section.append(element('div','completion-preview-empty','No approved completions yet.'));groups.append(section);return;}
     const columns=element('div','completion-preview-columns');columns.style.gridTemplateColumns=`repeat(${n},minmax(0,1fr))`;
     const perColumn=Math.ceil(rows.length/n);
@@ -1637,8 +1904,8 @@ function renderCompletionPreview(){
     }
     section.append(columns);groups.append(section);
   }
-  addGroup('main',main,mainLevels.length,counts[0]);addGroup('community',community,communityLevels.length,counts[1]);
-  completionPreviewBody.replaceChildren(groups);completionPreviewLegend.hidden=!main.some(r=>r.all_coins===true);positionCompletionPreview();
+  categories.forEach((c,i)=>addGroup(c,groupsRows[i],categoryLists[c].length,counts[i]));
+  completionPreviewBody.replaceChildren(groups);completionPreviewLegend.hidden=!completionPreviewRows.some(r=>r.category==='main'&&r.all_coins===true);positionCompletionPreview();
 }
 async function fetchCompletionPreview(anchor,username,token){
   if(token!==completionPreviewToken||anchor!==completionPreviewAnchor)return;
@@ -1648,10 +1915,10 @@ async function fetchCompletionPreview(anchor,username,token){
     if(error)throw error;
     const seen=new Set();
     completionPreviewRows=(Array.isArray(data)?data:[]).filter(r=>{
-      if(!r||typeof r.level_name!=='string'||!['main','community'].includes(r.category))return false;
+      if(!r||typeof r.level_name!=='string'||!categoryOrder.includes(r.category))return false;
       const key=r.category+'\u0000'+r.level_name;if(seen.has(key))return false;seen.add(key);return true;
     }).sort((a,b)=>{
-      if(a.category!==b.category)return a.category==='main'?-1:1;
+      if(a.category!==b.category)return categoryOrder.indexOf(a.category)-categoryOrder.indexOf(b.category);
       const ranks=completionPreviewRanks[a.category];return (ranks.get(a.level_name)??Infinity)-(ranks.get(b.level_name)??Infinity)||a.level_name.localeCompare(b.level_name);
     });
     renderCompletionPreview();
@@ -1703,31 +1970,33 @@ let leaderboardLoadToken=0;
 async function loadLeaderboard(){
   const token=++leaderboardLoadToken;
   closeAchievementTooltip();closeCompletionPreview();
-  const root=$('leaderboard-list'); root.textContent='Loading leaderboard…';
-  // Server calculates both the existing scores and current achievement eligibility.
-  const {data,error}=await supabase.rpc('get_leaderboard_v90');
+  const mainRoot=$('leaderboard-list'),extremeRoot=$('extreme-leaderboard-list');
+  for(const root of [mainRoot,extremeRoot])root.textContent='Loading leaderboard…';
+  const {data,error}=await supabase.rpc('get_leaderboard_v100');
   if(token!==leaderboardLoadToken)return;
-  if(error){root.textContent='Could not load leaderboard: '+errorText(error);return;}
-  clear(root);
-  if(!data?.length){root.textContent='No players yet. Be the first!';return;}
-  data.forEach((player,i)=>{
-    const row=element('div','board-row board-row-v8');
-    const rank=element('span','board-rank',`#${i+1}`);
-    const middle=element('div','board-player');
-    const name=element('div','board-name');name.append(createCompletionPreviewTrigger(player.username));
-    const equipped=Array.isArray(player.equipped_titles)?player.equipped_titles:[];
-    for(const key of [...new Set(equipped)].slice(0,3)){const a=ACHIEVEMENT_MAP.get(key);if(a)name.append(createAchievementTitle(player.username,a));}
-    middle.append(
-      name,
-      element('div','board-sub',`${player.main_completed} / ${mainLevels.length} main levels · ${player.community_completed} / ${communityLevels.length} community levels`)
-    );
-    const right=element('div','board-scores');
-    right.append(
-      element('div','board-main-score',`${player.main_points} pts`),
-      element('div','board-community-score',`${player.community_points} community pts`)
-    );
-    row.append(rank,middle,right);root.append(row);
-  });
+  if(error){for(const root of [mainRoot,extremeRoot])root.textContent='Could not load leaderboard: '+errorText(error);return;}
+  function renderBoard(root,players,kind){
+    clear(root);
+    const extreme=kind==='extreme';
+    if(!players.length){root.textContent=extreme?'No approved Extreme Demon completions yet.':'No players yet. Be the first!';return;}
+    for(const player of players){
+      const row=element('div','board-row board-row-v8');
+      const rank=element('span','board-rank','#'+(extreme?player.extreme_rank:player.main_rank));
+      const middle=element('div','board-player'),name=element('div','board-name');
+      name.append(createCompletionPreviewTrigger(player.username));
+      const equipped=Array.isArray(player.equipped_titles)?player.equipped_titles:[];
+      for(const key of [...new Set(equipped)].slice(0,3)){const a=ACHIEVEMENT_MAP.get(key);if(a)name.append(createAchievementTitle(player.username,a));}
+      const primary=extreme?`${player.extreme_completed} / ${extremeLevels.length} extreme levels`:`${player.main_completed} / ${mainLevels.length} main levels`;
+      middle.append(name,element('div','board-sub',`${primary} · ${player.community_completed} / ${communityLevels.length} community levels`+(rebornLevels.length?` · ${player.reborn_completed} / ${rebornLevels.length} reborn levels`:'')));
+      const right=element('div','board-scores');
+      right.append(element('div','board-main-score',`${extreme?player.extreme_points:player.main_points} pts`),
+        element('div','board-community-score',`${player.reborn_points} reborn pts · ${player.community_points} community pts`));
+      row.append(rank,middle,right);root.append(row);
+    }
+  }
+  const players=Array.isArray(data)?data:[];
+  renderBoard(mainRoot,players.slice().sort((a,b)=>a.main_rank-b.main_rank),'main');
+  renderBoard(extremeRoot,players.filter(p=>p.extreme_rank!=null).sort((a,b)=>a.extreme_rank-b.extreme_rank),'extreme');
 }
 $('refresh-leaderboard').addEventListener('click',loadLeaderboard);
 
@@ -1752,15 +2021,13 @@ function renderCompletionLevelOptions(){
   const placeholder=element('option','',matches.length?(search?'Choose a matching level…':'Choose a level…'):'No matching levels');
   placeholder.value='';
   select.append(placeholder);
-  const mainGroup=document.createElement('optgroup');mainGroup.label='Main Levels List';
-  const communityGroup=document.createElement('optgroup');communityGroup.label='Community Voted Levels';
+  const groups=Object.fromEntries(categoryOrder.map(c=>{const g=document.createElement('optgroup');g.label=categoryLabels[c];return [c,g];}));
   for(const level of matches){
     const option=element('option','',`${level.name} · ${level.points} pts`);
     option.value=String(level.id);
-    (level.category==='community'?communityGroup:mainGroup).append(option);
+    groups[level.category]?.append(option);
   }
-  if(mainGroup.children.length)select.append(mainGroup);
-  if(communityGroup.children.length)select.append(communityGroup);
+  for(const category of categoryOrder)if(groups[category].children.length)select.append(groups[category]);
   // Never silently submit a level hidden by a new search.
   select.value=matches.some(level=>String(level.id)===previouslySelected)?previouslySelected:'';
   const status=$('completion-level-search-status');
@@ -2259,7 +2526,7 @@ function createPlayerApprovedPanel(player,uid,banBtn,resetBtn){
       }).sort((a,b)=>(order.get(String(a.level.id))??Infinity)-(order.get(String(b.level.id))??Infinity)||a.level.name.localeCompare(b.level.name));
       title.textContent=`View approved levels (${entries.length})`;
       clear(content);
-      for(const [category,label] of [['main','Main Levels'],['community','Community Voted Levels']]){
+      for(const [category,label] of categoryOrder.filter(c=>categoryLists[c].length||entries.some(e=>e.level.category===c)).map(c=>[c,categoryLabels[c]])){
         const group=entries.filter(e=>e.level.category===category);
         const section=element('div','player-approved-group');
         const heading=element('div','player-approved-heading');
@@ -2874,7 +3141,7 @@ try{
   else if(force&&next)start(next);
   refresh();
  }
- for(const d of document.querySelectorAll('#main-list details, #community-list details')){
+ for(const d of document.querySelectorAll('#main-list details, #community-list details, #extreme-list details, #reborn-list details')){
   const name=d.dataset.musicLevel,meta=catalog[name];
   if(meta){
    const credit=document.createElement('div');credit.className='music-credit';
