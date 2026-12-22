@@ -147,5 +147,9 @@ window.LVMC_HOSTED_TRACKS = Object.freeze({
   "iSpyWithMyLittleEye": {
     url: "soundtracks/ispy.mp3",
     offset: 0
+    },
+  "Acropolis": {
+    url: "soundtracks/acropolis.mp3",
+    offset: 0
   }
 });
