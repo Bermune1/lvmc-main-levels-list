@@ -189,7 +189,7 @@ window.LVMC_HOSTED_TRACKS = Object.freeze({
     offset: 0
     },
   "Skeletal Shenanigans": {
-    url: "soundtracks/skeletan-shenanigans.mp3",
+    url: "soundtracks/skeletal-shenanigans.mp3",
     offset: 0
     },
   "The Nightmare": {
