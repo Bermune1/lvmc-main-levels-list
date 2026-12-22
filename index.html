@@ -79,6 +79,10 @@
   .navtab[aria-selected="true"],.action-btn.primary{background:#28527b;border-color:#5286b7;color:#fff}
   .navtab:hover,.action-btn:hover{border-color:#82b8e8}
   .action-btn:disabled{opacity:.55;cursor:wait}
+  .level-apply-btn{display:block;width:fit-content;max-width:100%;margin-top:12px;padding:8px 12px;font-size:12px}
+  .level-apply-btn:focus-visible{outline:2px solid #79b9ff;outline-offset:2px}
+  #apply-completion-heading,#account-signin-heading{scroll-margin-top:18px}
+  .application-signin-hint{border:1px solid #45658a;border-radius:9px;background:#1c3046;padding:10px 12px;color:#c7e1ff!important}
   .feature{border:1px solid var(--border);border-radius:14px;background:#151b25;padding:20px;margin-bottom:16px}
   .feature h2,.feature h3{margin:0 0 13px;font-size:19px}
   .feature p{color:var(--muted);font-size:13px}
@@ -495,8 +499,9 @@
 </section>
 <section data-panel="account" hidden aria-label="Player account">
   <div class="feature" id="signed-out">
-    <h2>Join the LVMC</h2>
+    <h2 id="account-signin-heading" tabindex="-1">Join the LVMC</h2>
     <p>Sign up to submit level completions and compete on the leaderboard. Email confirmation is required for new accounts.</p>
+    <p id="application-signin-hint" class="application-signin-hint" role="status" hidden></p>
     <div class="feature-grid">
       <form id="signup-form" class="form-stack">
         <h3>Create an account</h3>
@@ -535,7 +540,7 @@
       </div>
       <div class="notification-status" id="account-notifications-status" role="status" aria-live="polite"></div>
     </div>
-    <h3>Submit a completion</h3>
+    <h3 id="apply-completion-heading" tabindex="-1">Submit a completion</h3>
     <p>Pick a level you've beaten. Video evidence is optional. Main Level coin bonuses are +3 points for all 3 coins; both completion and coin claim require admin approval.</p>
     <form id="completion-form" class="form-stack">
       <label>Level <select name="level" id="completion-level" required><option value="">Loading levels…</option></select></label>
@@ -1197,7 +1202,11 @@ function renderRankedLevels(group,listId,categoryName,categoryTotal){
   const source=document.createElement('a');source.className='img-source';source.href=level.source;source.target='_blank';source.rel='noopener noreferrer';source.textContent=level.sourceLabel || 'View screenshot source ↗';
   content.append(label,value,desc);
    if(eligibleForCoins){const note=document.createElement('p');note.className='coin-note';note.textContent='◈ All 3 coins: +3 Main points with an approved coin claim.';content.append(note);}
-   content.append(source);body.append(preview,content);details.append(summary,body);list.append(details);
+   const apply=document.createElement('button');
+   apply.type='button';apply.className='action-btn primary level-apply-btn';apply.textContent='Apply for level';
+   apply.dataset.applyLevel=level.name;apply.dataset.applyCategory=level.category||'main';
+   apply.setAttribute('aria-label','Apply for '+level.name);apply.disabled=true;
+   content.append(apply,source);body.append(preview,content);details.append(summary,body);list.append(details);
  });
 }
 renderRankedLevels(mainLevels,'main-list','Main Level',mainTotalPoints);
@@ -1220,6 +1229,8 @@ let isAdmin = false;
 let moderationLoadToken = 0;
 let dbLevels = [];
 let orderedSubmissionLevels = [];
+let levelCatalogState='loading';
+let pendingLevelApplication=null;
 const nameForLevel = (id) => dbLevels.find(l => String(l.id) === String(id))?.name || `Level #${id}`;
 function showStatus(id, message, error=false) { const el=$(id); el.textContent=message; el.classList.toggle('error',error); }
 function errorText(error) {
@@ -1326,6 +1337,7 @@ let accountView='profile',achievementFilter='all',achievementRows=[],achievement
 function accountAchievementsVisible(){return !!currentUser&&accountView==='achievements'&&!document.querySelector('[data-panel="account"]').hidden;}
 function switchAccountView(view,load=true){
  if(!['profile','achievements'].includes(view))return;
+ if(view!=='profile')cancelLevelApplication();
  accountView=view;
  document.querySelectorAll('[data-account-panel]').forEach(p=>p.hidden=p.dataset.accountPanel!==view);
  document.querySelectorAll('[data-account-view]').forEach(b=>{const selected=b.dataset.accountView===view;b.setAttribute('aria-selected',String(selected));b.tabIndex=selected?0:-1;});
@@ -1490,6 +1502,7 @@ bindViewTabs('leaderboards-tabs', ()=>{
 
 function switchTab(tab) {
   if(tab==='admin' && !isAdmin) tab='rankings';
+  if(tab!=='account')cancelLevelApplication();
   closeAchievementTooltip();closeCompletionPreview();
   document.querySelectorAll('[data-panel]').forEach(el => el.hidden=el.dataset.panel!==tab);
   document.querySelectorAll('[data-tab]').forEach(el=>el.setAttribute('aria-selected',String(el.dataset.tab===tab)));
@@ -2025,7 +2038,7 @@ function updateCompletionCoinOption(){
   $('completion-coin-option').hidden=!allowed;
   if(!allowed)$('completion-all-coins').checked=false;
 }
-$('completion-level').addEventListener('change',updateCompletionCoinOption);
+$('completion-level').addEventListener('change',()=>{cancelLevelApplication();updateCompletionCoinOption();});
 function renderCompletionLevelOptions(){
   const select=$('completion-level');
   const search=normalizeLevelSearch($('completion-level-search').value);
@@ -2048,7 +2061,7 @@ function renderCompletionLevelOptions(){
   status.textContent=search?(matches.length?`${matches.length} matching level${matches.length===1?'':'s'}. Choose one from the level dropdown above.`:'No matching levels. Try another search.'):'';
   updateCompletionCoinOption();
 }
-$('completion-level-search').addEventListener('input',renderCompletionLevelOptions);
+$('completion-level-search').addEventListener('input',()=>{cancelLevelApplication();renderCompletionLevelOptions();});
 $('completion-level-search').addEventListener('keydown',event=>{
   // Enter while searching should focus the selector, not submit the form.
   if(event.key==='Enter'){
@@ -2056,6 +2069,76 @@ $('completion-level-search').addEventListener('keydown',event=>{
     $('completion-level').focus();
   }
 });
+// A ranking-card shortcut changes only the existing form's selection, never submits.
+function cancelLevelApplication(){
+  pendingLevelApplication=null;
+  $('application-signin-hint').hidden=true;
+}
+function focusApplicationHeading(id){
+  const heading=$(id);
+  requestAnimationFrame(()=>{
+    if(document.querySelector('[data-panel="account"]').hidden||!heading.getClientRects().length)return;
+    heading.focus({preventScroll:true});
+    heading.scrollIntoView({block:'start',behavior:'auto'});
+  });
+}
+function fillRequestedLevel(){
+  if(!pendingLevelApplication||!currentUser||accountView!=='profile'||document.querySelector('[data-panel="account"]').hidden)return;
+  const request=pendingLevelApplication;
+  if(levelCatalogState==='loading'){
+    showStatus('submission-status','Loading the selected level…');
+    return;
+  }
+  cancelLevelApplication();
+  const form=$('completion-form'),select=$('completion-level');
+  if(form.querySelector('[type="submit"]').disabled){
+    showStatus('submission-status','A completion is already being submitted. Please wait, then choose the next level.');
+    return;
+  }
+  const matches=dbLevels.filter(l=>normalizeLevelSearch(l.name)===normalizeLevelSearch(request.name)&&l.category===request.category);
+  if(levelCatalogState!=='ready'||matches.length!==1){
+    showStatus('submission-status',levelCatalogState!=='ready'?'Could not load the level list. Refresh and try again.':'Could not find this exact level in the database. Contact an LVMC administrator.',true);
+    return;
+  }
+  const id=String(matches[0].id);
+  if(select.value!==id){
+    // A new level must not inherit video evidence or an all-coins claim from a different level.
+    form.elements.namedItem('video').value='';
+    $('completion-all-coins').checked=false;
+  }
+  $('completion-level-search').value='';
+  renderCompletionLevelOptions();
+  select.value=id;
+  if(select.value!==id){
+    showStatus('submission-status','Could not select the requested level. Refresh and try again.',true);
+    return;
+  }
+  updateCompletionCoinOption();
+  showStatus('submission-status','');
+  focusApplicationHeading('apply-completion-heading');
+}
+function openLevelApplication(name,category){
+  cancelLevelApplication();
+  pendingLevelApplication={name,category};
+  // Close expanded ranking cards so their soundtracks don't keep playing out of sight.
+  document.querySelectorAll('#rankings-panel details[open]').forEach(d=>d.open=false);
+  switchAccountView('profile',false);
+  switchTab('account');
+  if(currentUser){
+    focusApplicationHeading('apply-completion-heading');
+    fillRequestedLevel();
+  }else{
+    const hint=$('application-signin-hint');
+    hint.textContent='Log in or create an account to apply for '+name+'.';
+    hint.hidden=false;
+    focusApplicationHeading('account-signin-heading');
+  }
+}
+document.querySelectorAll('[data-apply-level]').forEach(button=>{
+  button.addEventListener('click',()=>openLevelApplication(button.dataset.applyLevel,button.dataset.applyCategory));
+  button.disabled=false;
+});
+
 async function loadLevels(){
   // Fetch IDs from Supabase rather than assuming rank numbers equal database IDs.
   const {data,error}=await supabase.from('levels').select('id,name,points,category,coin_eligible');
@@ -2063,8 +2146,10 @@ async function loadLevels(){
   const searchInput=$('completion-level-search');
   if(error){
     searchInput.disabled=true;
+    levelCatalogState='error';
     select.append(element('option','', 'Could not load levels'));
     showStatus('submission-status',errorText(error),true);
+    fillRequestedLevel();
     return;
   }
   dbLevels=data||[];
@@ -2077,6 +2162,8 @@ async function loadLevels(){
   if(sorted.length!==levels.length) showStatus('submission-status',`Heads up: matched ${sorted.length} of ${levels.length} website levels to the database. Check level names before submitting.`,true);
   const mismatched=levels.filter(l=>{const db=byName.get(normalizeLevelSearch(l.name));return db&&db.category!==(l.category||'main');});
   if(mismatched.length)showStatus('submission-status','Some website level categories differ from Supabase. Contact an LVMC administrator before submitting.',true);
+  levelCatalogState='ready';
+  fillRequestedLevel();
 }
 async function loadProfile(){
   if(!currentUser)return;
@@ -2210,6 +2297,7 @@ async function refreshAuth(user){
     showStatus('moderation-status','');
   }
   if(user){
+    fillRequestedLevel();
     await Promise.all([loadProfile(),loadAdminStatus(),loadMySubmissions()]);
     if(currentUser?.id!==user.id)return;
     startNotificationPolling();
@@ -3083,7 +3171,6 @@ try{
     "sourceLabel": "Original song",
     "file": "ispy.mp3",
     "offset": 0
-    },
   "Acropolis": {
     "song": "-Final Battle-",
     "artist": "Waterflame",
