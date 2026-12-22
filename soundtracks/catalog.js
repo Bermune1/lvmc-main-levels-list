@@ -151,5 +151,53 @@ window.LVMC_HOSTED_TRACKS = Object.freeze({
   "Acropolis": {
     url: "soundtracks/acropolis.mp3",
     offset: 0
+    },
+  "Change of Scene": {
+    url: "soundtracks/change-of-scene.mp3",
+    offset: 0
+    },
+  "Jawbreaker": {
+    url: "soundtracks/jawbreaker.mp3",
+    offset: 0
+    },
+  "phjork": {
+    url: "soundtracks/phjork.mp3",
+    offset: 0
+    },
+  "Platinum Adventure": {
+    url: "soundtracks/platinum-adventure.mp3",
+    offset: 0
+    },
+  "Poltergeist": {
+    url: "soundtracks/poltergeist.mp3",
+    offset: 0
+    },
+  "Problematic": {
+    url: "soundtracks/problematic.mp3",
+    offset: 0
+    },
+  "Retray": {
+    url: "soundtracks/retray.mp3",
+    offset: 0
+    },
+  "Retro Circles": {
+    url: "soundtracks/retro-circles.mp3",
+    offset: 0
+    },
+  "Shiver": {
+    url: "soundtracks/shiver.mp3",
+    offset: 0
+    },
+  "Skeletal Shenanigans": {
+    url: "soundtracks/skeletan-shenanigans.mp3",
+    offset: 0
+    },
+  "The Nightmare": {
+    url: "soundtracks/the-nightmare.mp3",
+    offset: 0
+    },
+  "Ultra Paracosm": {
+    url: "soundtracks/ultra-paracosm.mp3",
+    offset: 0
   }
 });
