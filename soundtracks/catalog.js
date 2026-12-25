@@ -199,5 +199,37 @@ window.LVMC_HOSTED_TRACKS = Object.freeze({
   "Ultra Paracosm": {
     url: "soundtracks/ultra-paracosm.mp3",
     offset: 0
+  },
+  "Hades": {
+    url: "soundtracks/hades.mp3",
+    offset: 0
+  },
+  "Insert Coin": {
+    url: "soundtracks/insert-coin.mp3",
+    offset: 0
+  },
+  "System Split": {
+    url: "soundtracks/system-split.mp3",
+    offset: 0
+  },
+  "Extinction": {
+    url: "soundtracks/extinction.mp3",
+    offset: 0
+  },
+  "Decode": {
+    url: "soundtracks/decode.mp3",
+    offset: 0
+  },
+  "Modern Nightspot": {
+    url: "soundtracks/modern-nightspot.mp3",
+    offset: 0
+  },
+  "iS": {
+    url: "soundtracks/is.mp3",
+    offset: 0
+  },
+  "ABCDEFGHIJKLMNOPQRS": {
+    url: "soundtracks/abcdefghijklmnopqrs.mp3",
+    offset: 0
   }
 });
